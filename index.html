@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auto Alpa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e4002b'/%3E%3Cg transform='translate(4 4)'%3E%3Cpath fill='%23fff' d='M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -49,10 +50,10 @@ main{padding:22px clamp(14px,3vw,34px) 60px}
 .lcard input{min-height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
 .lcard .btn{justify-content:center;min-height:46px}
 </style>
-<div id="login" class="login" hidden><form class="lcard" id="lform"><div class="brand"><i>ت</i><span id="lco">Auto Alpa</span></div><label>الإيميل<input type="email" name="email" required autocomplete="username" dir="ltr"></label><label>الباسورد<input type="password" name="pw" required autocomplete="current-password" dir="ltr"></label><div id="lerr" class="alert bad" hidden></div><button class="btn pri" type="submit">دخول</button></form></div>
+<div id="login" class="login" hidden><form class="lcard" id="lform"><div class="brand"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff" aria-hidden="true"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg></i><span id="lco">Auto Alpa</span></div><label>الإيميل<input type="email" name="email" required autocomplete="username" dir="ltr"></label><label>الباسورد<input type="password" name="pw" required autocomplete="current-password" dir="ltr"></label><div id="lerr" class="alert bad" hidden></div><button class="btn pri" type="submit">دخول</button></form></div>
 <div class="app">
 <aside class="rail">
-  <div class="brand"><i>ت</i><span id="coName">Auto Alpa</span></div>
+  <div class="brand"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff" aria-hidden="true"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg></i><span id="coName">Auto Alpa</span></div>
   <nav class="nav" id="nav">
     <a href="#dashboard" data-v="dashboard">الرئيسية <b id="nbAlerts" hidden></b></a>
     <a href="#calendar" data-v="calendar">التقويم</a>
@@ -826,7 +827,7 @@ async function renderDoc(spec){
     ctx.direction='rtl';ctx.textBaseline='alphabetic';
     // header band
     if(D){ctx.fillStyle=INK;ctx.fillRect(0,0,W,150);ctx.fillStyle=ACC;ctx.fillRect(0,150,W,8)}
-    font(40,700);if(D){ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(fitText(ctx,SET.company||'',IW-260),W-P,76)}
+    if(D){ctx.fillStyle=ACC;ctx.beginPath();ctx.roundRect?ctx.roundRect(W-P-64,34,64,64,14):ctx.rect(W-P-64,34,64,64);ctx.fill();ctx.save();ctx.translate(W-P-58,40);ctx.scale(2.2,2.2);ctx.fillStyle='#fff';ctx.fill(new Path2D('M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z'));ctx.restore()}font(40,700);if(D){ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(fitText(ctx,SET.company||'',IW-340),W-P-84,80)}
     font(24,400);if(D){ctx.fillStyle='#cfcfcf';ctx.textAlign='right';ctx.fillText(SET.phone||'',W-P,118);ctx.textAlign='left';ctx.fillText(new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),P,118)}
     y=158+56;
     if(spec.title){font(38,700);if(D){ctx.fillStyle=INK;ctx.textAlign='right';ctx.fillText(spec.title,W-P,y)}y+=18}
