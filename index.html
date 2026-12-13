@@ -256,7 +256,31 @@ const CARDB={
 'دايو':['لانوس','نوبيرا','ماتيز','ليجانزا','سيلو'],
 'بروتون':['ساجا','بريفيه','برسونا','جين 2'],
 'سيات':['ابيزا','ليون','توليدو','اتيكا','ارونا'],
-'روكس':['01','أدماس']
+'روكس':['01','أدماس'],
+'ساوايست':["اس 05", "اس 06", "اس 07", "اس 09", "S08", "DX3", "DX5", "DX7", "دى اكس 7 نوفا", "دي اكس 7 بريم", "V3"],
+'بايك':["بى جى 30", "X7", "X3", "X35", "M60", "A1"],
+'دونج فنج':["هيودج", "اى 30", "A30 شاين", "بوكس", "ماجي", "شاين ماكس"],
+'بيستون':["B70", "B70S"],
+'كاي ي':["اى5", "اكس 3 برو", "اكس 7"],
+'دي اف اس كي':["اي 5 بلس", "ايجل 580", "330S", "اى5", "C31", "جلوري", "جلورى فان"],
+'فورثينج':["اس 7", "تي 5", "تي 5 ايفو", "يو-تور", "في9"],
+'اكسييد':["LX", "TXL", "VX", "RX"],
+'جي أي سي':["GS3", "GS4", "GS8", "امبو", "GN6", "GN8"],
+'جايكو':["J7", "J8"],
+'ديبال':["S05", "S07", "L07"],
+'هونج تشي':["E-HS9", "H5", "HS5"],
+'لاند روفر':["رنج روفر", "رنج روفر سبورت", "رنج روفر ايفوك", "رنج روفر فوج", "فيلار", "ديفندر", "ديسكفري", "ديسكفرى سبورت", "LR2", "LR3"],
+'لكزس':["ES", "IS", "NX", "RX", "GX", "LX", "LC"],
+'فولفو':["S40", "S60", "S80", "S90", "XC40", "XC60", "XC90", "اى اكس 30", "V70"],
+'كي جي ام':["توريس", "اكتيون"],
+'ميني':["كوبر", "مينى كوبر s", "جون كوبر", "كانترى مان", "كلوبمان", "ميني كابريو"],
+'بورش':["كايين", "ماكان", "باناميرا", "911", "718", "كاريرا", "تايكان"],
+'اكس بنج':["جي6", "جي9", "بي7"],
+'زيكر':["001", "007", "7X", "8 اكس", "9 اكس"],
+'جينيسيس':["G70", "G80", "G90", "GV70", "GV80"],
+'كاديلاك':["اسكاليد", "XT4", "XT5", "XT6", "CT5"],
+'سبرانزا':["A113", "A516", "M11", "M12", "V5"],
+'فى جى فى':["U70", "U75 بلس"]
 };
 const COLORS=['أبيض','أسود','فضي','رمادي','أحمر','نبيتي','أزرق','كحلي','لبني','بيج','بني','ذهبي','شامبين','أخضر','زيتي','برتقالي','أصفر'];
 const YEARS=(()=>{const y=new Date().getFullYear()+1,a=[];for(let i=y;i>=1990;i--)a.push(String(i));return a})();
@@ -403,7 +427,7 @@ function missing(o,fields){const m=fields.filter(f=>f.req&&(o[f.k]===''||o[f.k]=
 
 /* ---------- simple entities ---------- */
 const ENT={
-  cars:{t:'عربية',f:[{h:'بيانات العربية'},{k:'brand',l:'الماركة',t:'combo',o:()=>Object.keys(CARDB),req:1},{k:'model',l:'الموديل',t:'combo',dep:'brand',o:o=>CARDB[o.brand]||[],req:1},{k:'year',l:'سنة الصنع',t:'combo',o:()=>YEARS,req:1},{k:'color',l:'اللون',t:'combo',o:()=>COLORS},{k:'plate',l:'رقم اللوحة',req:1},{k:'category',l:'الفئة',t:'select',o:()=>SET.categories},{k:'transmission',l:'ناقل الحركة',t:'select',o:['أوتوماتيك','مانيوال']},{k:'seats',l:'عدد الركاب',t:'select',o:SEATS},{k:'odometer',l:'العداد الحالي (كم)',t:'number'},{k:'status',l:'الحالة',t:'select',o:['شغالة','صيانة','موقوفة'],blank:null,d:'شغالة'},{k:'chassis',l:'رقم الشاسيه'},{k:'engine',l:'رقم الموتور'},{h:'الأسعار'},{k:'dayPrice',l:'سعر اليوم',t:'money',req:1},{k:'weekPrice',l:'سعر الأسبوع',t:'money'},{k:'monthPrice',l:'سعر الشهر',t:'money'},{k:'kmPerDay',l:'كيلومترات مسموحة في اليوم',t:'number',d:250},{k:'extraKm',l:'سعر الكيلو الزيادة',t:'money',d:3},{k:'deposit',l:'التأمين الافتراضي',t:'money'},{h:'الأوراق'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'insuranceExp',l:'انتهاء التأمين',t:'date'},{k:'inspectionExp',l:'انتهاء الفحص',t:'date'},{h:'الملكية والشراء'},{k:'owner',l:'المالك',d:'الشركة'},{k:'ownerShare',l:'نسبة المالك من الإيراد %',t:'number'},{k:'buyPrice',l:'سعر الشراء',t:'money'},{k:'buyDate',l:'تاريخ الشراء',t:'date'},{k:'installment',l:'القسط الشهري',t:'money'},{h:'الصور'},{k:'photos',l:'صور العربية (دي اللي بتتبعت للعميل)',t:'photos'},{k:'licensePhotos',l:'صورة رخصة العربية',t:'photos'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
+  cars:{t:'عربية',f:[{h:'بيانات العربية'},{k:'brand',l:'الماركة',t:'combo',o:()=>Object.keys(CARDB).sort((x,y)=>x.localeCompare(y,'ar')),req:1},{k:'model',l:'الموديل',t:'combo',dep:'brand',o:o=>CARDB[o.brand]||[],req:1},{k:'year',l:'سنة الصنع',t:'combo',o:()=>YEARS,req:1},{k:'color',l:'اللون',t:'combo',o:()=>COLORS},{k:'plate',l:'رقم اللوحة',req:1},{k:'category',l:'الفئة',t:'select',o:()=>SET.categories},{k:'transmission',l:'ناقل الحركة',t:'select',o:['أوتوماتيك','مانيوال']},{k:'seats',l:'عدد الركاب',t:'select',o:SEATS},{k:'odometer',l:'العداد الحالي (كم)',t:'number'},{k:'status',l:'الحالة',t:'select',o:['شغالة','صيانة','موقوفة'],blank:null,d:'شغالة'},{k:'chassis',l:'رقم الشاسيه'},{k:'engine',l:'رقم الموتور'},{h:'الأسعار'},{k:'dayPrice',l:'سعر اليوم',t:'money',req:1},{k:'weekPrice',l:'سعر الأسبوع',t:'money'},{k:'monthPrice',l:'سعر الشهر',t:'money'},{k:'kmPerDay',l:'كيلومترات مسموحة في اليوم',t:'number',d:250},{k:'extraKm',l:'سعر الكيلو الزيادة',t:'money',d:3},{k:'deposit',l:'التأمين الافتراضي',t:'money'},{h:'الأوراق'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'insuranceExp',l:'انتهاء التأمين',t:'date'},{k:'inspectionExp',l:'انتهاء الفحص',t:'date'},{h:'الملكية والشراء'},{k:'owner',l:'المالك',d:'الشركة'},{k:'ownerShare',l:'نسبة المالك من الإيراد %',t:'number'},{k:'buyPrice',l:'سعر الشراء',t:'money'},{k:'buyDate',l:'تاريخ الشراء',t:'date'},{k:'installment',l:'القسط الشهري',t:'money'},{h:'الصور'},{k:'photos',l:'صور العربية (دي اللي بتتبعت للعميل)',t:'photos'},{k:'licensePhotos',l:'صورة رخصة العربية',t:'photos'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   customers:{t:'عميل',f:[{k:'type',l:'النوع',t:'select',o:['فرد','شركة'],blank:null,d:'فرد'},{k:'name',l:'الاسم',req:1},{k:'phone',l:'التليفون',req:1},{k:'whatsapp',l:'واتساب (لو مختلف)'},{k:'nid',l:'الرقم القومي / الباسبور'},{k:'nationality',l:'الجنسية',d:'مصري'},{k:'licenseNo',l:'رقم رخصة القيادة'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'address',l:'العنوان',full:1},{k:'tag',l:'التصنيف',t:'select',o:['عادي','VIP','شركة بعقد','قائمة سوداء'],blank:null,d:'عادي'},{k:'contact',l:'الشخص المسؤول (للشركات)'},{k:'taxNo',l:'الرقم الضريبي'},{h:'المستندات'},{k:'idPhotos',l:'صورة البطاقة (وش وضهر)',t:'photos'},{k:'passportPhotos',l:'صورة الباسبور',t:'photos'},{k:'licensePhotos',l:'صورة رخصة القيادة',t:'photos'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   drivers:{t:'سواق',f:[{k:'name',l:'الاسم',req:1},{k:'phone',l:'التليفون',req:1},{k:'licenseNo',l:'رقم الرخصة المهنية'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'photos',l:'صورة البطاقة والرخصة',t:'photos'},{k:'payType',l:'طريقة الحساب',t:'select',o:['مرتب شهري','بالمشوار'],blank:null,d:'بالمشوار'},{k:'rate',l:'المرتب أو سعر المشوار',t:'money'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   expenses:{t:'مصروف',f:[{k:'date',l:'التاريخ',t:'date',req:1,d:today()},{k:'amount',l:'المبلغ',t:'money',req:1},{k:'category',l:'النوع',t:'select',o:()=>SET.expCats,req:1},{k:'carId',l:'العربية',t:'ref',ref:'cars',blank:'— مصروف عام للشركة —'},{k:'account',l:'اتدفع من',t:'select',o:()=>SET.accounts,blank:null},{k:'supplier',l:'المورد / الورشة'},{k:'notes',l:'تفاصيل',t:'textarea',full:1}]},
