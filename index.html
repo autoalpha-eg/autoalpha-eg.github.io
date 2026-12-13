@@ -412,7 +412,7 @@ const ENT={
 function openSimple(c,id,pre={}){
   const e=ENT[c],o=id?get(c,id):pre;
   const acts=[{l:'حفظ',cls:'pri',f:async ov=>{const v=readForm(ov,e.f);if(missing(v,e.f))return;await readPhotos(ov,e.f,v);const saved=await save(c,{...(o||{}),...v,id:o?.id});if(c==='fines'&&!o?.id)matchFine(saved);closeModal();toast('اتحفظ')}}];
-  if(id)acts.push({l:'مسح',f:async()=>{if(await ask(`تمسح ${e.t} ده نهائياً؟`)){await del(c,id);closeModal()}}});
+  if(id&&(c!=='cars'||isAdmin))acts.push({l:'حذف',f:async()=>{if(c==='cars'&&(arr('bookings').some(b=>b.carId===id&&activeBk(b))||arr('contracts').some(k=>k.carId===id&&kActive(k)))){toast('العربية عليها حجز أو عقد شغال');return}if(await ask(`تحذف ${e.t} ده نهائياً؟`)){await del(c,id);closeModal();toast('اتحذف')}}});
   const ov=modal((id?'تعديل ':'إضافة ')+e.t,formHtml(e.f,o||{}),acts);wireForm(ov,e.f);
 }
 async function matchFine(f){
@@ -745,6 +745,7 @@ function openInvoice(id){
     {l:'صورة الفاتورة',cls:'dark',f:()=>invoiceImage(inv)},
     {l:'نسخ الفاتورة',f:async()=>{try{await navigator.clipboard.writeText(text);toast('اتنسخت')}catch{toast('النسخ مش متاح هنا')}}},
     ...(phone?[{l:'ابعتها واتساب (نص)',href:wa(phone,text)}]:[]),
+    ...(isAdmin?[{l:'حذف الفاتورة',f:async()=>{const all=arr('payments').filter(p=>p.invoiceId===id);if(!await ask(`تحذف الفاتورة ${inv.no} نهائياً؟${all.length?` و${all.length} دفعة متسجلة عليها هتتحذف معاها.`:''} مش هتقدر ترجعها تاني.`))return;for(const p of all)await del('payments',p.id);await del('invoices',id);closeModal();toast('الفاتورة اتحذفت')}}]:[]),
     ...(!inv.void&&!pays.length?[{l:'إلغاء الفاتورة',f:async()=>{if(await ask('تلغي الفاتورة؟ هتفضل في السجل كملغاة.')){await save('invoices',{...inv,void:true});closeModal()}}}]:[])
   ]);
   ov.querySelectorAll('[data-delpay]').forEach(b=>b.onclick=async()=>{if(await ask('تمسح الدفعة دي؟')){await del('payments',b.dataset.delpay);openInvoice(id)}});
@@ -758,7 +759,13 @@ function openCar(id){
   const ov=modal(carName(c.id),`<div class="row" style="justify-content:space-between;margin-bottom:12px">${plate(c.plate)}${tag(carState(c))}</div>
   <div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>إيراد كلي</span><strong class="num">${money(rev)}</strong></div><div class="kpi"><span>مصروفات</span><strong class="num">${money(ex)}</strong></div><div class="kpi hl"><span>الربح</span><strong class="num">${money(rev-ex)}</strong></div></div>
   <div class="sum" style="margin-top:0"><div><span>العداد</span><span class="num">${num(c.odometer).toLocaleString('en-US')} كم</span></div><div><span>اليوم / الأسبوع / الشهر</span><span class="num">${money(c.dayPrice)} / ${money(c.weekPrice)} / ${money(c.monthPrice)}</span></div><div><span>الرخصة</span><span>${fdate(c.licenseExp)}</span></div><div><span>التأمين</span><span>${fdate(c.insuranceExp)}</span></div><div><span>المالك</span><span>${esc(c.owner||'الشركة')}${num(c.ownerShare)?' · '+num(c.ownerShare)+'%':''}</span></div></div>
-  ${(c.photos||[]).length?`<div class="sect">صور العربية</div>${photosHtml(c.photos)}`:''}${(c.licensePhotos||[]).length?`<div class="sect">الرخصة</div>${photosHtml(c.licensePhotos)}`:''}<div class="sect">آخر الحجوزات</div>${bks.length?`<ul class="list">${bks.map(b=>`<li><span>${esc(b.no)} · ${esc(custName(b.customerId))}<br><span class="note">${fdt(b.start)} ← ${fdt(b.end)}</span></span><button class="btn sm" data-bk="${esc(b.id)}">فتح</button></li>`).join('')}</ul>`:'<div class="empty">لسه مفيش حجوزات.</div>'}`,[{l:'ابعت العربية للعميل',cls:'dark',f:()=>carCardImage(c)},{l:'حجز العربية دي',cls:'pri',f:()=>openBooking(null,{carId:id})},{l:'تعديل البيانات',f:()=>openSimple('cars',id)},{l:'مصروف على العربية',f:()=>openSimple('expenses',null,{carId:id,date:today()})}]);
+  ${(c.photos||[]).length?`<div class="sect">صور العربية</div>${photosHtml(c.photos)}`:''}${(c.licensePhotos||[]).length?`<div class="sect">الرخصة</div>${photosHtml(c.licensePhotos)}`:''}<div class="sect">آخر الحجوزات</div>${bks.length?`<ul class="list">${bks.map(b=>`<li><span>${esc(b.no)} · ${esc(custName(b.customerId))}<br><span class="note">${fdt(b.start)} ← ${fdt(b.end)}</span></span><button class="btn sm" data-bk="${esc(b.id)}">فتح</button></li>`).join('')}</ul>`:'<div class="empty">لسه مفيش حجوزات.</div>'}`,[{l:'ابعت العربية للعميل',cls:'dark',f:()=>carCardImage(c)},{l:'حجز العربية دي',cls:'pri',f:()=>openBooking(null,{carId:id})},{l:'تعديل البيانات',f:()=>openSimple('cars',id)},{l:'مصروف على العربية',f:()=>openSimple('expenses',null,{carId:id,date:today()})},...(isAdmin?[{l:'حذف العربية',f:async()=>{
+    const busy=arr('bookings').some(b=>b.carId===id&&activeBk(b))||arr('contracts').some(k=>k.carId===id&&kActive(k));
+    if(busy){toast('العربية عليها حجز أو عقد شغال. اقفله أو الغيه الأول');return}
+    const n=arr('bookings').filter(b=>b.carId===id).length;
+    if(!await ask(`تحذف ${carName(id)} (${c.plate||''}) نهائياً؟${n?` الحجوزات والفواتير القديمة بتاعتها هتفضل موجودة، بس من غير اسم العربية.`:''}`))return;
+    for(const m of arr('maintenance').filter(m=>m.carId===id))await del('maintenance',m.id);
+    await del('cars',id);closeModal();toast('العربية اتحذفت')}}]:[])]);
   bindBk(ov);
 }
 function openCustomer(id){
