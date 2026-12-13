@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سيستم تأجير السيارات</title>
+<title>Auto Alpa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -32,6 +32,7 @@ h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
 .nav a:hover{background:var(--soft)}
 .nav a.on{background:var(--ink);color:var(--bg)}
 .nav .sep{height:1px;background:var(--line);margin:8px 6px}
+.nav a[hidden]{display:none}
 .nav b{font-size:12px;background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;font-weight:600}
 main{padding:22px clamp(14px,3vw,34px) 60px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
@@ -48,10 +49,10 @@ main{padding:22px clamp(14px,3vw,34px) 60px}
 .lcard input{min-height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
 .lcard .btn{justify-content:center;min-height:46px}
 </style>
-<div id="login" class="login" hidden><form class="lcard" id="lform"><div class="brand"><i>ت</i><span id="lco">تسجيل الدخول</span></div><label>الإيميل<input type="email" name="email" required autocomplete="username" dir="ltr"></label><label>الباسورد<input type="password" name="pw" required autocomplete="current-password" dir="ltr"></label><div id="lerr" class="alert bad" hidden></div><button class="btn pri" type="submit">دخول</button></form></div>
+<div id="login" class="login" hidden><form class="lcard" id="lform"><div class="brand"><i>ت</i><span id="lco">Auto Alpa</span></div><label>الإيميل<input type="email" name="email" required autocomplete="username" dir="ltr"></label><label>الباسورد<input type="password" name="pw" required autocomplete="current-password" dir="ltr"></label><div id="lerr" class="alert bad" hidden></div><button class="btn pri" type="submit">دخول</button></form></div>
 <div class="app">
 <aside class="rail">
-  <div class="brand"><i>ت</i><span id="coName">تأجير السيارات</span></div>
+  <div class="brand"><i>ت</i><span id="coName">Auto Alpa</span></div>
   <nav class="nav" id="nav">
     <a href="#dashboard" data-v="dashboard">الرئيسية <b id="nbAlerts" hidden></b></a>
     <a href="#calendar" data-v="calendar">التقويم</a>
@@ -71,6 +72,7 @@ main{padding:22px clamp(14px,3vw,34px) 60px}
     <a href="#reports" data-v="reports">التقارير</a>
     <div class="sep"></div>
     <a href="#settings" data-v="settings">الإعدادات</a>
+    <a href="#users" data-v="users" id="navUsers" hidden>المستخدمين</a>
     <a href="#" id="logout">تسجيل خروج</a>
   </nav>
   <div class="note" id="whoami" style="padding:10px 10px 0;overflow-wrap:anywhere"></div>
@@ -264,7 +266,7 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.text
 /* ---------- state & storage ---------- */
 const COLS=['cars','customers','drivers','bookings','contracts','trips','invoices','payments','expenses','maintenance','fines'];
 const S={};COLS.forEach(c=>S[c]={});
-let SET={company:'شركة تأجير السيارات',phone:'',accounts:['كاش - الخزنة','فيزا / بنك','إنستاباي','فودافون كاش'],expCats:['بنزين','صيانة','غيار','كاوتش','غسيل','تأمين','ترخيص','قسط العربية','مخالفة','مرتبات','إيجار المكتب','إعلانات','أخرى'],categories:['اقتصادي','متوسط','فاخر','ليموزين','ميني باص'],fuelQuarter:150,lateHour:100,grace:2,zones:[{n:'التجمع الخامس',p:600},{n:'مدينة نصر / مصر الجديدة',p:450},{n:'وسط البلد',p:550},{n:'الشيخ زايد / أكتوبر',p:900}],terms:'1. المستأجر مسؤول عن العربية من وقت الاستلام لحد التسليم.\n2. المخالفات المرورية خلال مدة الإيجار على المستأجر.\n3. ممنوع السفر خارج القاهرة الكبرى من غير موافقة مكتوبة.\n4. التأخير عن ميعاد التسليم بيتحسب بالساعة.'};
+let SET={company:'Auto Alpa',phone:'',accounts:['كاش - الخزنة','فيزا / بنك','إنستاباي','فودافون كاش'],expCats:['بنزين','صيانة','غيار','كاوتش','غسيل','تأمين','ترخيص','قسط العربية','مخالفة','مرتبات','إيجار المكتب','إعلانات','أخرى'],categories:['اقتصادي','متوسط','فاخر','ليموزين','ميني باص'],fuelQuarter:150,lateHour:100,grace:2,zones:[{n:'التجمع الخامس',p:600},{n:'مدينة نصر / مصر الجديدة',p:450},{n:'وسط البلد',p:550},{n:'الشيخ زايد / أكتوبر',p:900}],terms:'1. المستأجر مسؤول عن العربية من وقت الاستلام لحد التسليم.\n2. المخالفات المرورية خلال مدة الإيجار على المستأجر.\n3. ممنوع السفر خارج القاهرة الكبرى من غير موافقة مكتوبة.\n4. التأخير عن ميعاد التسليم بيتحسب بالساعة.'};
 let sb=null,canWrite=true,assets=null,loaded=new Set();
 const arr=c=>Object.values(S[c]);
 const get=(c,id)=>S[c][id];
@@ -914,7 +916,7 @@ function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;draw()})}
 function draw(){
   const v=(location.hash||'#dashboard').slice(1);const fn=V[v]||V.dashboard;const root=$('#view');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(V[v]?v:'dashboard')));
-  $('#coName').textContent=SET.company||'تأجير السيارات';
+  $('#coName').textContent=SET.company||'Auto Alpa';
   const al=alerts().length;const nb=$('#nbAlerts');nb.hidden=!al;nb.textContent=al;
   const out=fn();const html=typeof out==='string'?out:out.html;
   root.innerHTML=html;
@@ -929,6 +931,32 @@ function draw(){
 addEventListener('hashchange',()=>{closeModal();draw();scrollTo(0,0)});
 draw();
 
+/* ---------- users (admin only) ---------- */
+let isAdmin=false,USERS=null,usersErr='';
+async function callFn(body){const {data,error}=await sb.functions.invoke('manage-users',{body});if(error){let m=error.message;try{const j=await error.context.json();if(j?.error)m=j.error}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return data}
+async function loadUsers(){try{const d=await callFn({action:'list'});USERS=d;usersErr=''}catch(e){usersErr=e.message;USERS=null}render()}
+V.users=()=>{
+  if(!isAdmin)return head('المستخدمين','')+'<div class="card empty">الصفحة دي للأدمن بس.</div>';
+  if(!USERS&&!usersErr){loadUsers();return head('المستخدمين','')+'<p class="note">جاري التحميل…</p>'}
+  const list=USERS?.users||[];
+  return head('المستخدمين',list.length+' مستخدم',`<button class="btn pri" id="addUser">+ مستخدم جديد</button><button class="btn" id="refUsers">تحديث</button>`)+
+  (usersErr?`<div class="alert bad">${esc(usersErr)}</div>`:'')+
+  tbl([{l:'الاسم',f:u=>`<b>${esc(u.name||'—')}</b>${u.id===USERS.me?' <span class="tag">إنت</span>':''}`},{l:'الإيميل',f:u=>`<span dir="ltr">${esc(u.email)}</span>`},{l:'الصلاحية',f:u=>tag(u.admin?['أدمن','dark']:['موظف',''])},{l:'آخر دخول',f:u=>u.last_sign_in_at?fdt(u.last_sign_in_at):'<span class="note">لسه مدخلش</span>'}],list.map(u=>({...u})),1);
+};
+V.users.on=root=>{
+  root.querySelector('#addUser')?.addEventListener('click',()=>{
+    const f=[{k:'name',l:'الاسم',req:1},{k:'email',l:'الإيميل',req:1},{k:'password',l:'الباسورد (6 حروف على الأقل)',req:1},{k:'role',l:'الصلاحية',t:'select',o:['موظف','أدمن'],blank:null,d:'موظف'}];
+    const ov=modal('مستخدم جديد',formHtml(f)+'<p class="note">الموظف يقدر يشتغل على كل السيستم. الأدمن كمان يقدر يضيف ويمسح مستخدمين.</p>',[{l:'إضافة',cls:'pri',f:async ov=>{const v=readForm(ov,f);if(missing(v,f))return;try{await callFn({action:'create',name:v.name,email:v.email,password:v.password,admin:v.role==='أدمن'});closeModal();toast('المستخدم اتضاف');loadUsers()}catch(e){toast(e.message)}}}]);
+    ov.querySelector('[name=email]').dir='ltr';ov.querySelector('[name=password]').dir='ltr';
+  });
+  root.querySelector('#refUsers')?.addEventListener('click',()=>{USERS=null;usersErr='';render()});
+  root.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>{
+    const u=(USERS?.users||[]).find(x=>x.id===r.dataset.id);if(!u)return;const self=u.id===USERS.me;
+    const acts=[{l:'تغيير الباسورد',cls:'pri',f:async ov=>{const pw=ov.querySelector('[name=npw]').value;if(pw.length<6){toast('الباسورد لازم 6 حروف على الأقل');return}try{await callFn({action:'password',id:u.id,password:pw});closeModal();toast('الباسورد اتغير')}catch(e){toast(e.message)}}}];
+    if(!self)acts.push({l:u.admin?'خليه موظف':'خليه أدمن',f:async()=>{try{await callFn({action:'admin',id:u.id,value:!u.admin});closeModal();toast('اتغيرت الصلاحية');loadUsers()}catch(e){toast(e.message)}}},{l:'مسح المستخدم',f:async()=>{if(!await ask(`تمسح ${u.email}؟ مش هيقدر يدخل السيستم تاني.`))return;try{await callFn({action:'delete',id:u.id});toast('اتمسح');loadUsers()}catch(e){toast(e.message)}}});
+    modal(u.name||u.email,`<div class="sum" style="margin-top:0"><div><span>الإيميل</span><span dir="ltr">${esc(u.email)}</span></div><div><span>الصلاحية</span><span>${u.admin?'أدمن':'موظف'}</span></div><div><span>آخر دخول</span><span>${u.last_sign_in_at?fdt(u.last_sign_in_at):'لسه مدخلش'}</span></div></div><form class="form" style="margin-top:14px" onsubmit="return false"><label><span>باسورد جديد</span><input name="npw" type="text" dir="ltr" autocomplete="new-password"></label></form>`,acts);
+  });
+};
 /* ---------- connect (Supabase) ---------- */
 const shareOrDownload={save:async({filename,data})=>{
   const type=filename.endsWith('.png')?'image/png':'application/json';
@@ -950,6 +978,8 @@ async function start(session){
   $('#login').hidden=true;$('#whoami').textContent=session.user.email||'';
   assets={upload:async blob=>{const id=uid()+'.jpg';const {error}=await sb.storage.from('files').upload(id,blob,{contentType:blob.type||'image/jpeg'});if(error)throw error;return {id}}};
   downloads=shareOrDownload;
+  try{const {data:a}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();isAdmin=!!a}catch{isAdmin=false}
+  $('#navUsers').hidden=!isAdmin;
   setBanner('جاري تحميل البيانات…');
   await loadAll();
   sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{
@@ -960,7 +990,7 @@ async function start(session){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastLoad>60000)loadAll()});
 }
 function showLogin(){
-  const L=$('#login');L.hidden=false;$('#lco').textContent=SET.company||'تسجيل الدخول';
+  const L=$('#login');L.hidden=false;$('#lco').textContent=SET.company||'Auto Alpa';
   $('#lform').onsubmit=async e=>{e.preventDefault();const f=e.target,er=$('#lerr');er.hidden=true;const btn=f.querySelector('button');btn.disabled=true;
     const {data,error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});btn.disabled=false;
     if(error){er.textContent='الإيميل أو الباسورد غلط';er.hidden=false;return}start(data.session)};
