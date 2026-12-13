@@ -16,6 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#121212,#f1f1f1);--mut:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e6e6e6,#262626);--soft:light-dark(#f5f5f4,#171717);--acc:#e4002b;--accs:light-dark(#fde8ec,#3a0a14);--ok:light-dark(#0f7a3d,#4ade80);--oks:light-dark(#e3f4ea,#0d2a19);--warn:light-dark(#a15c00,#fbbf24);--warns:light-dark(#fdf1dc,#2e2208);--plate:#1d4fa3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
@@ -64,6 +65,7 @@ main{padding:22px clamp(14px,3vw,34px) 60px}
     <a href="#cars" data-v="cars">العربيات</a>
     <a href="#customers" data-v="customers">العملاء</a>
     <a href="#drivers" data-v="drivers">السواقين</a>
+    <a href="#partners" data-v="partners">الشركاء</a>
     <div class="sep"></div>
     <a href="#invoices" data-v="invoices">الفواتير والمدفوعات</a>
     <a href="#expenses" data-v="expenses">المصروفات</a>
@@ -148,6 +150,7 @@ td.n,th.n{text-align:end}
 .photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .photos img{width:84px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
 .sect{font-weight:700;font-size:15px;margin:16px 0 8px}
+.owf{display:grid;gap:8px}.owf .lbl{font-size:13px;font-weight:600;color:var(--mut)}.orow{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:8px}.orow select,.orow input{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px}
 .phf{display:grid;gap:6px}.phf .lbl{font-size:13px;font-weight:600;color:var(--mut)}
 .ph{position:relative;display:inline-block}.phx{position:absolute;top:2px;inset-inline-end:2px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:12px}
 .imgprev{display:block;max-width:100%;max-height:60vh;margin:0 auto;border:1px solid var(--line);border-radius:8px}
@@ -289,9 +292,9 @@ const SEATS=['2','4','5','7','8','9','12','14','15','26'];
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
 
 /* ---------- state & storage ---------- */
-const COLS=['cars','customers','drivers','bookings','contracts','trips','invoices','payments','expenses','maintenance','fines'];
+const COLS=['cars','customers','drivers','partners','bookings','contracts','trips','invoices','payments','expenses','maintenance','fines'];
 const S={};COLS.forEach(c=>S[c]={});
-let SET={company:'Auto Alpa',phone:'',accounts:['كاش - الخزنة','فيزا / بنك','إنستاباي','فودافون كاش'],expCats:['بنزين','صيانة','غيار','كاوتش','غسيل','تأمين','ترخيص','قسط العربية','مخالفة','مرتبات','إيجار المكتب','إعلانات','أخرى'],categories:['اقتصادي','متوسط','فاخر','ليموزين','ميني باص'],fuelQuarter:150,lateHour:100,grace:2,zones:[{n:'التجمع الخامس',p:600},{n:'مدينة نصر / مصر الجديدة',p:450},{n:'وسط البلد',p:550},{n:'الشيخ زايد / أكتوبر',p:900}],terms:'1. المستأجر مسؤول عن العربية من وقت الاستلام لحد التسليم.\n2. المخالفات المرورية خلال مدة الإيجار على المستأجر.\n3. ممنوع السفر خارج القاهرة الكبرى من غير موافقة مكتوبة.\n4. التأخير عن ميعاد التسليم بيتحسب بالساعة.'};
+let SET={company:'Auto Alpa',partnerBasis:'صافي الربح (الإيراد − المصروفات)',phone:'',accounts:['كاش - الخزنة','فيزا / بنك','إنستاباي','فودافون كاش'],expCats:['بنزين','صيانة','غيار','كاوتش','غسيل','تأمين','ترخيص','قسط العربية','مخالفة','مرتبات','إيجار المكتب','إعلانات','أخرى'],categories:['اقتصادي','متوسط','فاخر','ليموزين','ميني باص'],fuelQuarter:150,lateHour:100,grace:2,zones:[{n:'التجمع الخامس',p:600},{n:'مدينة نصر / مصر الجديدة',p:450},{n:'وسط البلد',p:550},{n:'الشيخ زايد / أكتوبر',p:900}],terms:'1. المستأجر مسؤول عن العربية من وقت الاستلام لحد التسليم.\n2. المخالفات المرورية خلال مدة الإيجار على المستأجر.\n3. ممنوع السفر خارج القاهرة الكبرى من غير موافقة مكتوبة.\n4. التأخير عن ميعاد التسليم بيتحسب بالساعة.'};
 let sb=null,canWrite=true,assets=null,loaded=new Set();
 const arr=c=>Object.values(S[c]);
 const get=(c,id)=>S[c][id];
@@ -381,7 +384,7 @@ function alerts(){
 }
 function cashFlows(){
   const f=[];
-  for(const p of arr('payments')){if(p.fromDeposit)continue;const sign=p.kind==='deposit_out'?-1:1;f.push({date:p.date,acc:p.account||SET.accounts[0],amt:sign*num(p.amount),d:p.transfer?p.note:p.kind==='deposit_in'?'تأمين مستلم':p.kind==='deposit_out'?'رد تأمين':'تحصيل',who:p.transfer?'—':custName(p.customerId),ref:p})}
+  for(const p of arr('payments')){if(p.fromDeposit)continue;if(p.kind==='partner_out'){f.push({date:p.date,acc:p.account||SET.accounts[0],amt:-num(p.amount),d:'صرف لشريك',who:get('partners',p.partnerId)?.name||'شريك',ref:p});continue}const sign=p.kind==='deposit_out'?-1:1;f.push({date:p.date,acc:p.account||SET.accounts[0],amt:sign*num(p.amount),d:p.transfer?p.note:p.kind==='deposit_in'?'تأمين مستلم':p.kind==='deposit_out'?'رد تأمين':'تحصيل',who:p.transfer?'—':custName(p.customerId),ref:p})}
   for(const e of arr('expenses'))f.push({date:e.date,acc:e.account||SET.accounts[0],amt:-num(e.amount),d:'مصروف: '+(e.category||''),who:e.carId?carName(e.carId):'عام',ref:e});
   return f.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 }
@@ -408,6 +411,7 @@ function field(f,v,o={}){
   const id='f_'+f.k,r=f.req?' <span class="req">*</span>':'',cls=f.full||f.t==='photos'?' class="full"':'';
   let inp;
   if(f.t==='photos'){const ids=Array.isArray(v)?v:[];return `<div class="full phf"><span class="lbl">${esc(f.l)}</span><div class="photos" data-ph="${f.k}">${ids.map(i=>`<span class="ph" data-id="${esc(i)}"><img data-img="${esc(i)}" alt=""><button type="button" class="phx" aria-label="شيل الصورة">✕</button></span>`).join('')}</div>${assets?`<input type="file" name="${f.k}" accept="image/*" multiple>`:'<span class="note">رفع الصور متاح للي معاهم صلاحية تعديل.</span>'}</div>`}
+  if(f.t==='owners'){const rows=Array.isArray(v)?v:[];return `<div class="full owf" data-owners="${f.k}"><span class="lbl">${esc(f.l)} (لحد 5)</span><div class="orows">${rows.map(r=>ownerRow(r)).join('')}</div><div class="row"><button type="button" class="btn sm" data-addown>+ إضافة شريك</button><span class="note" data-ownsum></span></div>${o.owner&&!rows.length&&o.owner!=='الشركة'?`<div class="note">كان مكتوب قبل كده: ${esc(o.owner)}${num(o.ownerShare)?' '+num(o.ownerShare)+'%':''} — ضيفه من هنا.</div>`:''}</div>`}
   if(f.t==='combo'){let list=[...(f.o(o)||[])];const cur=String(v??'');if(cur&&!list.includes(cur))list.unshift(cur);return `<label${cls}><span>${esc(f.l)}${r}</span><select id="${id}" name="${f.k}" data-combo="${f.k}"${f.dep?` data-dep="${f.dep}"`:''}>${opts(list,cur)}<option value="__other">أخرى… (اكتب)</option></select><input name="${f.k}__o" placeholder="اكتب ${esc(f.l)}" hidden></label>`}
   if(f.t==='select')inp=`<select id="${id}" name="${f.k}">${opts(typeof f.o==='function'?f.o():f.o,v,f.blank===undefined?'— اختار —':f.blank)}</select>`;
   else if(f.t==='ref')inp=`<select id="${id}" name="${f.k}">${opts(refOpts(f.ref),v,f.blank||'— اختار —')}</select>`;
@@ -416,8 +420,29 @@ function field(f,v,o={}){
   return `<label${cls}><span>${esc(f.l)}${r}</span>${inp}</label>`;
 }
 const formHtml=(fields,o={})=>`<form class="form" onsubmit="return false">${fields.map(f=>f.h?`<div class="sect full">${esc(f.h)}</div>`:field(f,o[f.k]??f.d??'',o)).join('')}</form>`;
-function readForm(ov,fields){const o={};for(const f of fields){if(f.h||f.t==='photos')continue;const el=ov.querySelector(`[name="${f.k}"]`);if(!el)continue;if(f.t==='combo'){o[f.k]=el.value==='__other'?ov.querySelector(`[name="${f.k}__o"]`).value.trim():el.value;continue}o[f.k]=(f.t==='number'||f.t==='money')?(el.value===''?'':num(el.value)):el.value.trim()}return o}
+function readForm(ov,fields){const o={};for(const f of fields){if(f.h||f.t==='photos')continue;if(f.t==='owners'){const box=ov.querySelector(`[data-owners="${f.k}"]`);if(box)o[f.k]=readOwners(box);continue}const el=ov.querySelector(`[name="${f.k}"]`);if(!el)continue;if(f.t==='combo'){o[f.k]=el.value==='__other'?ov.querySelector(`[name="${f.k}__o"]`).value.trim():el.value;continue}o[f.k]=(f.t==='number'||f.t==='money')?(el.value===''?'':num(el.value)):el.value.trim()}return o}
+function ownerRow(r={}){return `<div class="orow"><select data-op>${opts(arr('partners').sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(p=>({v:p.id,l:p.name})),r.partnerId||'','— اختار الشريك —')}<option value="__new">+ شريك جديد…</option></select><input data-os type="number" inputmode="decimal" step="any" min="0" max="100" placeholder="النسبة %" value="${esc(r.share??'')}"><button type="button" class="btn sm ghost" data-delown aria-label="شيل الشريك">✕</button></div>`}
+function readOwners(box){return [...box.querySelectorAll('.orow')].map(r=>({partnerId:r.querySelector('[data-op]').value,share:num(r.querySelector('[data-os]').value)})).filter(x=>x.partnerId&&x.partnerId!=='__new'&&x.share>0)}
+function wireOwners(ov){
+  ov.querySelectorAll('[data-owners]').forEach(box=>{
+    const rows=box.querySelector('.orows'),add=box.querySelector('[data-addown]'),sum=box.querySelector('[data-ownsum]');
+    const upd=()=>{const n=rows.children.length;add.hidden=n>=5;const t=readOwners(box).reduce((a,x)=>a+x.share,0);sum.textContent=t>100?`المجموع ${t}% — أكتر من 100%!`:`نصيب الشركة: ${Math.round((100-t)*100)/100}%`;sum.style.color=t>100?'var(--acc)':''};
+    const bindRow=r=>{r.querySelector('[data-delown]').onclick=()=>{r.remove();upd()};const sel=r.querySelector('[data-op]');sel.onchange=()=>{if(sel.value==='__new')quickPartner(ov,sel,upd);upd()};r.querySelector('[data-os]').oninput=upd};
+    rows.querySelectorAll('.orow').forEach(bindRow);
+    add.onclick=()=>{if(rows.children.length>=5)return;rows.insertAdjacentHTML('beforeend',ownerRow());bindRow(rows.lastElementChild);upd()};
+    upd();
+  });
+}
+function quickPartner(parentOv,sel,after){
+  parentOv.style.display='none';const f=ENT.partners.f.filter(x=>['name','phone'].includes(x.k));
+  const ov=document.createElement('div');ov.className='ov';ov.style.zIndex=60;ov.innerHTML=`<div class="md"><header><h2>شريك جديد</h2></header><div class="bd">${formHtml(f)}</div><footer><button class="btn pri" id="qs">حفظ</button><button class="btn" id="qc">رجوع</button></footer></div>`;
+  document.body.append(ov);ov.querySelector('input')?.focus();
+  const back=()=>{ov.remove();parentOv.style.display=''};
+  ov.querySelector('#qc').onclick=()=>{sel.value='';back();after()};
+  ov.querySelector('#qs').onclick=async()=>{const v=readForm(ov,f);if(missing(v,f))return;const p=await save('partners',v);back();parentOv.querySelectorAll('[data-op]').forEach(s=>{const cur=s===sel?p.id:s.value;s.innerHTML=opts(arr('partners').sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(q=>({v:q.id,l:q.name})),cur,'— اختار الشريك —')+'<option value="__new">+ شريك جديد…</option>'});after()};
+}
 function wireForm(ov,fields){
+  wireOwners(ov);
   ov.querySelectorAll('select[data-combo]').forEach(sel=>{const oth=sel.nextElementSibling;const tog=()=>{oth.hidden=sel.value!=='__other';if(!oth.hidden)oth.focus()};sel.addEventListener('change',tog)});
   for(const f of fields)if(f.dep){const src=ov.querySelector(`[name="${f.dep}"]`),sel=ov.querySelector(`[name="${f.k}"]`);src.addEventListener('change',()=>{const b=src.value==='__other'?'':src.value;sel.innerHTML=opts(f.o({[f.dep]:b}),'')+'<option value="__other">أخرى… (اكتب)</option>';sel.nextElementSibling.hidden=true;if(src.value==='__other'){sel.value='__other';sel.nextElementSibling.hidden=false}})}
   ov.querySelectorAll('.phx').forEach(b=>b.onclick=()=>b.closest('.ph').remove());
@@ -427,8 +452,9 @@ function missing(o,fields){const m=fields.filter(f=>f.req&&(o[f.k]===''||o[f.k]=
 
 /* ---------- simple entities ---------- */
 const ENT={
-  cars:{t:'عربية',f:[{h:'بيانات العربية'},{k:'brand',l:'الماركة',t:'combo',o:()=>Object.keys(CARDB).sort((x,y)=>x.localeCompare(y,'ar')),req:1},{k:'model',l:'الموديل',t:'combo',dep:'brand',o:o=>CARDB[o.brand]||[],req:1},{k:'year',l:'سنة الصنع',t:'combo',o:()=>YEARS,req:1},{k:'color',l:'اللون',t:'combo',o:()=>COLORS},{k:'plate',l:'رقم اللوحة',req:1},{k:'category',l:'الفئة',t:'select',o:()=>SET.categories},{k:'transmission',l:'ناقل الحركة',t:'select',o:['أوتوماتيك','مانيوال']},{k:'seats',l:'عدد الركاب',t:'select',o:SEATS},{k:'odometer',l:'العداد الحالي (كم)',t:'number'},{k:'status',l:'الحالة',t:'select',o:['شغالة','صيانة','موقوفة'],blank:null,d:'شغالة'},{k:'chassis',l:'رقم الشاسيه'},{k:'engine',l:'رقم الموتور'},{h:'الأسعار'},{k:'dayPrice',l:'سعر اليوم',t:'money',req:1},{k:'weekPrice',l:'سعر الأسبوع',t:'money'},{k:'monthPrice',l:'سعر الشهر',t:'money'},{k:'kmPerDay',l:'كيلومترات مسموحة في اليوم',t:'number',d:120},{k:'extraKm',l:'سعر الكيلو الزيادة',t:'money',d:3},{k:'deposit',l:'التأمين الافتراضي',t:'money'},{h:'الأوراق'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'insuranceExp',l:'انتهاء التأمين',t:'date'},{k:'inspectionExp',l:'انتهاء الفحص',t:'date'},{h:'الملكية والشراء'},{k:'owner',l:'المالك',d:'الشركة'},{k:'ownerShare',l:'نسبة المالك من الإيراد %',t:'number'},{k:'buyPrice',l:'سعر الشراء',t:'money'},{k:'buyDate',l:'تاريخ الشراء',t:'date'},{k:'installment',l:'القسط الشهري',t:'money'},{h:'الصور'},{k:'photos',l:'صور العربية (دي اللي بتتبعت للعميل)',t:'photos'},{k:'licensePhotos',l:'صورة رخصة العربية',t:'photos'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
+  cars:{t:'عربية',f:[{h:'بيانات العربية'},{k:'brand',l:'الماركة',t:'combo',o:()=>Object.keys(CARDB).sort((x,y)=>x.localeCompare(y,'ar')),req:1},{k:'model',l:'الموديل',t:'combo',dep:'brand',o:o=>CARDB[o.brand]||[],req:1},{k:'year',l:'سنة الصنع',t:'combo',o:()=>YEARS,req:1},{k:'color',l:'اللون',t:'combo',o:()=>COLORS},{k:'plate',l:'رقم اللوحة',req:1},{k:'category',l:'الفئة',t:'select',o:()=>SET.categories},{k:'transmission',l:'ناقل الحركة',t:'select',o:['أوتوماتيك','مانيوال']},{k:'seats',l:'عدد الركاب',t:'select',o:SEATS},{k:'odometer',l:'العداد الحالي (كم)',t:'number'},{k:'status',l:'الحالة',t:'select',o:['شغالة','صيانة','موقوفة'],blank:null,d:'شغالة'},{k:'chassis',l:'رقم الشاسيه'},{k:'engine',l:'رقم الموتور'},{h:'الأسعار'},{k:'dayPrice',l:'سعر اليوم',t:'money',req:1},{k:'weekPrice',l:'سعر الأسبوع',t:'money'},{k:'monthPrice',l:'سعر الشهر',t:'money'},{k:'kmPerDay',l:'كيلومترات مسموحة في اليوم',t:'number',d:120},{k:'extraKm',l:'سعر الكيلو الزيادة',t:'money',d:3},{k:'deposit',l:'التأمين الافتراضي',t:'money'},{h:'الأوراق'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'insuranceExp',l:'انتهاء التأمين',t:'date'},{k:'inspectionExp',l:'انتهاء الفحص',t:'date'},{h:'الملكية'},{k:'owners',l:'الشركاء في العربية',t:'owners'},{h:'الشراء'},{k:'buyPrice',l:'سعر الشراء',t:'money'},{k:'buyDate',l:'تاريخ الشراء',t:'date'},{k:'installment',l:'القسط الشهري',t:'money'},{h:'الصور'},{k:'photos',l:'صور العربية (دي اللي بتتبعت للعميل)',t:'photos'},{k:'licensePhotos',l:'صورة رخصة العربية',t:'photos'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   customers:{t:'عميل',f:[{k:'type',l:'النوع',t:'select',o:['فرد','شركة'],blank:null,d:'فرد'},{k:'name',l:'الاسم',req:1},{k:'phone',l:'التليفون',req:1},{k:'whatsapp',l:'واتساب (لو مختلف)'},{k:'nid',l:'الرقم القومي / الباسبور'},{k:'nationality',l:'الجنسية',d:'مصري'},{k:'licenseNo',l:'رقم رخصة القيادة'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'address',l:'العنوان',full:1},{k:'tag',l:'التصنيف',t:'select',o:['عادي','VIP','شركة بعقد','قائمة سوداء'],blank:null,d:'عادي'},{k:'contact',l:'الشخص المسؤول (للشركات)'},{k:'taxNo',l:'الرقم الضريبي'},{h:'المستندات'},{k:'idPhotos',l:'صورة البطاقة (وش وضهر)',t:'photos'},{k:'passportPhotos',l:'صورة الباسبور',t:'photos'},{k:'licensePhotos',l:'صورة رخصة القيادة',t:'photos'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
+  partners:{t:'شريك',f:[{k:'name',l:'الاسم',req:1},{k:'phone',l:'التليفون'},{k:'nid',l:'الرقم القومي'},{k:'payAccount',l:'بيستلم فلوسه على (إنستاباي / بنك / كاش)'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   drivers:{t:'سواق',f:[{k:'name',l:'الاسم',req:1},{k:'phone',l:'التليفون',req:1},{k:'licenseNo',l:'رقم الرخصة المهنية'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'photos',l:'صورة البطاقة والرخصة',t:'photos'},{k:'payType',l:'طريقة الحساب',t:'select',o:['مرتب شهري','بالمشوار'],blank:null,d:'بالمشوار'},{k:'rate',l:'المرتب أو سعر المشوار',t:'money'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   expenses:{t:'مصروف',f:[{k:'date',l:'التاريخ',t:'date',req:1,d:today()},{k:'amount',l:'المبلغ',t:'money',req:1},{k:'category',l:'النوع',t:'select',o:()=>SET.expCats,req:1},{k:'carId',l:'العربية',t:'ref',ref:'cars',blank:'— مصروف عام للشركة —'},{k:'account',l:'اتدفع من',t:'select',o:()=>SET.accounts,blank:null},{k:'supplier',l:'المورد / الورشة'},{k:'notes',l:'تفاصيل',t:'textarea',full:1}]},
   maintenance:{t:'بند صيانة',f:[{k:'carId',l:'العربية',t:'ref',ref:'cars',req:1},{k:'type',l:'البند',req:1,d:'تغيير زيت'},{k:'everyKm',l:'كل كام كيلو',t:'number',d:10000},{k:'lastKm',l:'آخر مرة عند (كم)',t:'number'},{k:'everyDays',l:'أو كل كام يوم',t:'number'},{k:'lastDate',l:'آخر مرة بتاريخ',t:'date'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
@@ -436,8 +462,8 @@ const ENT={
 };
 function openSimple(c,id,pre={}){
   const e=ENT[c],o=id?get(c,id):pre;
-  const acts=[{l:'حفظ',cls:'pri',f:async ov=>{const v=readForm(ov,e.f);if(missing(v,e.f))return;await readPhotos(ov,e.f,v);const saved=await save(c,{...(o||{}),...v,id:o?.id});if(c==='fines'&&!o?.id)matchFine(saved);closeModal();toast('اتحفظ')}}];
-  if(id&&(c!=='cars'||isAdmin))acts.push({l:'حذف',f:async()=>{if(c==='cars'&&(arr('bookings').some(b=>b.carId===id&&activeBk(b))||arr('contracts').some(k=>k.carId===id&&kActive(k)))){toast('العربية عليها حجز أو عقد شغال');return}if(await ask(`تحذف ${e.t} ده نهائياً؟`)){await del(c,id);closeModal();toast('اتحذف')}}});
+  const acts=[{l:'حفظ',cls:'pri',f:async ov=>{const v=readForm(ov,e.f);if(missing(v,e.f))return;if(v.owners){const t=v.owners.reduce((a,x)=>a+x.share,0);if(t>100){toast('مجموع نسب الشركاء أكتر من 100%');return}const ids=v.owners.map(x=>x.partnerId);if(new Set(ids).size!==ids.length){toast('نفس الشريك متكرر');return}}await readPhotos(ov,e.f,v);const saved=await save(c,{...(o||{}),...v,id:o?.id});if(c==='fines'&&!o?.id)matchFine(saved);closeModal();toast('اتحفظ')}}];
+  if(id&&(c!=='cars'||isAdmin))acts.push({l:'حذف',f:async()=>{if(c==='partners'&&arr('cars').some(x=>(x.owners||[]).some(w=>w.partnerId===id))){toast('الشريك ده شريك في عربيات. شيله منها الأول');return}if(c==='cars'&&(arr('bookings').some(b=>b.carId===id&&activeBk(b))||arr('contracts').some(k=>k.carId===id&&kActive(k)))){toast('العربية عليها حجز أو عقد شغال');return}if(await ask(`تحذف ${e.t} ده نهائياً؟`)){await del(c,id);closeModal();toast('اتحذف')}}});
   const ov=modal((id?'تعديل ':'إضافة ')+e.t,formHtml(e.f,o||{}),acts);wireForm(ov,e.f);
 }
 async function matchFine(f){
@@ -580,7 +606,7 @@ V.reports=()=>{
 V.reports.on=root=>{['rf','rt'].forEach(k=>{const i=root.querySelector('#'+k);i.onchange=()=>{Q[k]=i.value;render()}});root.querySelector('#csv').onclick=async()=>{try{await navigator.clipboard.writeText(Q._csv);toast('اتنسخ: الصقه في Excel')}catch{modal('انسخ الجدول',`<textarea style="width:100%;min-height:200px">${esc(Q._csv)}</textarea>`)}}};
 
 V.settings=()=>head('الإعدادات','')+`<div class="card">${formHtml(SETF,{...SET,accounts:SET.accounts.join('\n'),expCats:SET.expCats.join('\n'),categories:SET.categories.join('\n'),zones:SET.zones.map(z=>z.n+' | '+z.p).join('\n')})}<div class="row" style="margin-top:14px"><button class="btn pri" id="saveSet">حفظ الإعدادات</button></div></div><div class="card" style="margin-top:18px"><h2>نقل البيانات</h2><p class="note">التصدير بيعمل ملف فيه كل البيانات والصور كنسخة احتياطية. الاستيراد بيضيف البيانات اللي في الملف على السيستم (ولو نفس السجل موجود بيتحدّث).</p><div class="row"><button class="btn dark" id="exportAll">نسخة احتياطية (تصدير)</button><label class="btn">استيراد من ملف<input type="file" id="importFile" accept=".json,application/json" hidden></label></div></div>`;
-const SETF=[{h:'بيانات الشركة'},{k:'company',l:'اسم الشركة'},{k:'phone',l:'تليفون الشركة'},{h:'الحسابات والتسعير'},{k:'fuelQuarter',l:'سعر ربع تانك البنزين الناقص',t:'money'},{k:'lateHour',l:'غرامة ساعة التأخير',t:'money'},{k:'grace',l:'سماح التأخير (ساعات)',t:'number'},{k:'accounts',l:'الخزاين وطرق الدفع (كل واحدة في سطر)',t:'textarea'},{k:'categories',l:'فئات العربيات (سطر لكل فئة)',t:'textarea'},{k:'expCats',l:'أنواع المصروفات (سطر لكل نوع)',t:'textarea'},{k:'zones',l:'مناطق المطار: المنطقة | السعر',t:'textarea',full:1},{k:'terms',l:'شروط عقد الإيجار (بتظهر في نص العقد)',t:'textarea',full:1}];
+const SETF=[{h:'بيانات الشركة'},{k:'company',l:'اسم الشركة'},{k:'phone',l:'تليفون الشركة'},{h:'الحسابات والتسعير'},{k:'fuelQuarter',l:'سعر ربع تانك البنزين الناقص',t:'money'},{k:'lateHour',l:'غرامة ساعة التأخير',t:'money'},{k:'grace',l:'سماح التأخير (ساعات)',t:'number'},{k:'accounts',l:'الخزاين وطرق الدفع (كل واحدة في سطر)',t:'textarea'},{k:'categories',l:'فئات العربيات (سطر لكل فئة)',t:'textarea'},{k:'expCats',l:'أنواع المصروفات (سطر لكل نوع)',t:'textarea'},{k:'zones',l:'مناطق المطار: المنطقة | السعر',t:'textarea',full:1},{k:'partnerBasis',l:'نصيب الشريك بيتحسب من',t:'select',o:['صافي الربح (الإيراد − المصروفات)','الإيراد'],blank:null},{k:'terms',l:'شروط عقد الإيجار (بتظهر في نص العقد)',t:'textarea',full:1}];
 V.settings.on=root=>{root.querySelector('#exportAll').onclick=exportAll;root.querySelector('#importFile').onchange=e=>{const f=e.target.files[0];if(f)importAll(f);e.target.value=''};root.querySelector('#saveSet').onclick=async()=>{const v=readForm(root,SETF);const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);await saveSettings({...v,accounts:lines(v.accounts),categories:lines(v.categories),expCats:lines(v.expCats),zones:lines(v.zones).map(l=>{const [n,p]=l.split('|');return {n:n.trim(),p:num(p)}})});toast('الإعدادات اتحفظت')}};
 
 function bindSearch(root,id,key){const i=root.querySelector('#'+id);if(!i)return;i.oninput=()=>{Q[key]=i.value;const pos=i.selectionStart;draw();const n=$('#'+id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}}
@@ -783,7 +809,7 @@ function openCar(id){
   const rev=arr('invoices').filter(i=>i.carId===id&&!i.void).reduce((a,i)=>a+invTotal(i),0),ex=arr('expenses').filter(e=>e.carId===id).reduce((a,e)=>a+num(e.amount),0);
   const ov=modal(carName(c.id),`<div class="row" style="justify-content:space-between;margin-bottom:12px">${plate(c.plate)}${tag(carState(c))}</div>
   <div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>إيراد كلي</span><strong class="num">${money(rev)}</strong></div><div class="kpi"><span>مصروفات</span><strong class="num">${money(ex)}</strong></div><div class="kpi hl"><span>الربح</span><strong class="num">${money(rev-ex)}</strong></div></div>
-  <div class="sum" style="margin-top:0"><div><span>العداد</span><span class="num">${num(c.odometer).toLocaleString('en-US')} كم</span></div><div><span>اليوم / الأسبوع / الشهر</span><span class="num">${money(c.dayPrice)} / ${money(c.weekPrice)} / ${money(c.monthPrice)}</span></div><div><span>الرخصة</span><span>${fdate(c.licenseExp)}</span></div><div><span>التأمين</span><span>${fdate(c.insuranceExp)}</span></div><div><span>المالك</span><span>${esc(c.owner||'الشركة')}${num(c.ownerShare)?' · '+num(c.ownerShare)+'%':''}</span></div></div>
+  <div class="sum" style="margin-top:0"><div><span>العداد</span><span class="num">${num(c.odometer).toLocaleString('en-US')} كم</span></div><div><span>اليوم / الأسبوع / الشهر</span><span class="num">${money(c.dayPrice)} / ${money(c.weekPrice)} / ${money(c.monthPrice)}</span></div><div><span>الرخصة</span><span>${fdate(c.licenseExp)}</span></div><div><span>التأمين</span><span>${fdate(c.insuranceExp)}</span></div><div><span>الملكية</span><span>${esc(ownersText(c))}</span></div></div>
   ${(c.photos||[]).length?`<div class="sect">صور العربية</div>${photosHtml(c.photos)}`:''}${(c.licensePhotos||[]).length?`<div class="sect">الرخصة</div>${photosHtml(c.licensePhotos)}`:''}<div class="sect">آخر الحجوزات</div>${bks.length?`<ul class="list">${bks.map(b=>`<li><span>${esc(b.no)} · ${esc(custName(b.customerId))}<br><span class="note">${fdt(b.start)} ← ${fdt(b.end)}</span></span><button class="btn sm" data-bk="${esc(b.id)}">فتح</button></li>`).join('')}</ul>`:'<div class="empty">لسه مفيش حجوزات.</div>'}`,[{l:'ابعت العربية للعميل',cls:'dark',f:()=>carCardImage(c)},{l:'حجز العربية دي',cls:'pri',f:()=>openBooking(null,{carId:id})},{l:'تعديل البيانات',f:()=>openSimple('cars',id)},{l:'مصروف على العربية',f:()=>openSimple('expenses',null,{carId:id,date:today()})},...(isAdmin?[{l:'حذف العربية',f:async()=>{
     const busy=arr('bookings').some(b=>b.carId===id&&activeBk(b))||arr('contracts').some(k=>k.carId===id&&kActive(k));
     if(busy){toast('العربية عليها حجز أو عقد شغال. اقفله أو الغيه الأول');return}
@@ -942,7 +968,7 @@ async function exportAll(){
   try{await downloads.save({filename:'rental-backup-'+today()+'.json',data:JSON.stringify(out)});toast('الملف اتحفظ')}catch(e){if(e?.code!=='declined')toast('الحفظ ما نجحش')}
 }
 /* ---------- router & render ---------- */
-const NEW={booking:()=>openBooking(),trip:()=>openTrip(),contract:()=>openContract(),car:()=>openSimple('cars'),customer:()=>openSimple('customers'),driver:()=>openSimple('drivers'),expense:()=>openSimple('expenses'),maint:()=>openSimple('maintenance'),fine:()=>openSimple('fines',null,{at:dtstr(new Date())}),invoice:()=>openInvoice(),workshop:openWorkshop,transfer:openTransfer};
+const NEW={partner:()=>openSimple('partners'),booking:()=>openBooking(),trip:()=>openTrip(),contract:()=>openContract(),car:()=>openSimple('cars'),customer:()=>openSimple('customers'),driver:()=>openSimple('drivers'),expense:()=>openSimple('expenses'),maint:()=>openSimple('maintenance'),fine:()=>openSimple('fines',null,{at:dtstr(new Date())}),invoice:()=>openInvoice(),workshop:openWorkshop,transfer:openTransfer};
 let rq=0;
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;draw()})}
 function draw(){
@@ -963,6 +989,48 @@ function draw(){
 addEventListener('hashchange',()=>{closeModal();draw();scrollTo(0,0)});
 draw();
 
+/* ---------- partners ---------- */
+function ownersText(c){const o=(c.owners||[]).filter(x=>get('partners',x.partnerId));if(!o.length)return c.owner&&c.owner!=='الشركة'?`${c.owner}${num(c.ownerShare)?' '+num(c.ownerShare)+'%':''}`:'الشركة 100%';const t=o.reduce((a,x)=>a+num(x.share),0);return o.map(x=>`${get('partners',x.partnerId).name} ${num(x.share)}%`).join('، ')+(t<100?`، الشركة ${Math.round((100-t)*100)/100}%`:'')}
+const byNet=()=>!String(SET.partnerBasis||'').startsWith('الإيراد');
+function carMoney(carId,from,to){const F=from?pd(from):null,T=to?addDays(pd(to),1):null;const inR=d=>d&&(!F||pd(d)>=F)&&(!T||pd(d)<T);
+  const rev=arr('invoices').filter(i=>!i.void&&i.carId===carId&&inR(i.date)).reduce((a,i)=>a+invTotal(i),0);
+  const ex=arr('expenses').filter(e=>e.carId===carId&&inR(e.date)).reduce((a,e)=>a+num(e.amount),0);
+  return {rev,ex,base:byNet()?rev-ex:rev}}
+function partnerStatement(pid,from,to){
+  const rows=arr('cars').map(c=>{const w=(c.owners||[]).find(x=>x.partnerId===pid);if(!w)return null;const m=carMoney(c.id,from,to);return {car:c,share:num(w.share),...m,amt:m.base*num(w.share)/100}}).filter(Boolean);
+  const earned=rows.reduce((a,r)=>a+r.amt,0);
+  const allEarned=arr('cars').reduce((a,c)=>{const w=(c.owners||[]).find(x=>x.partnerId===pid);return w?a+carMoney(c.id).base*num(w.share)/100:a},0);
+  const paid=arr('payments').filter(p=>p.kind==='partner_out'&&p.partnerId===pid).reduce((a,p)=>a+num(p.amount),0);
+  const paidR=arr('payments').filter(p=>p.kind==='partner_out'&&p.partnerId===pid&&(!from||p.date>=from)&&(!to||p.date<=to)).reduce((a,p)=>a+num(p.amount),0);
+  return {rows,earned,allEarned,paid,paidR,balance:allEarned-paid};
+}
+V.partners=()=>{const m0=today().slice(0,8)+'01';
+  return head('الشركاء',`نصيب الشريك بيتحسب من: ${esc(byNet()?'صافي الربح':'الإيراد')} (تقدر تغيره من الإعدادات)`,`<button class="btn pri" data-new="partner">+ شريك جديد</button>`)+
+  tbl([{l:'الاسم',f:p=>`<b>${esc(p.name)}</b>`},{l:'التليفون',f:p=>`<span class="num">${esc(p.phone||'')}</span>`},{l:'العربيات',f:p=>{const cs=arr('cars').filter(c=>(c.owners||[]).some(w=>w.partnerId===p.id));return cs.length?esc(cs.map(c=>`${carName(c.id)} ${(c.owners.find(w=>w.partnerId===p.id)||{}).share}%`).join('، ')):'<span class="note">—</span>'}},{l:'مستحق الشهر',n:1,f:p=>money(partnerStatement(p.id,m0,today()).earned)},{l:'الرصيد المستحق',n:1,f:p=>{const b=partnerStatement(p.id).balance;return `<b style="color:${b<0?'var(--acc)':'inherit'}">${money(b)}</b>`}}],arr('partners').sort((a,b)=>(a.name||'').localeCompare(b.name||'')),1)};
+V.partners.on=root=>root.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>openPartner(r.dataset.id));
+function openPartner(id,from,to){
+  const p=get('partners',id);if(!p)return;from=from||today().slice(0,8)+'01';to=to||today();
+  const st=partnerStatement(id,from,to);const pays=arr('payments').filter(x=>x.kind==='partner_out'&&x.partnerId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const pf=[{k:'amount',l:'المبلغ',t:'money',d:Math.max(0,Math.round(st.balance))||''},{k:'account',l:'اتصرف من',t:'select',o:()=>SET.accounts,blank:null},{k:'date',l:'التاريخ',t:'date',d:today()},{k:'note',l:'ملاحظة'}];
+  const ov=modal(p.name,`<div class="tools"><label class="note">من <input type="date" id="pf" value="${esc(from)}"></label><label class="note">إلى <input type="date" id="pt" value="${esc(to)}"></label></div>
+  ${st.rows.length?`<div class="tbl"><table><thead><tr><th>العربية</th><th class="n">الإيراد</th><th class="n">المصروفات</th><th class="n">النسبة</th><th class="n">نصيبه</th></tr></thead><tbody>${st.rows.map(r=>`<tr><td>${esc(carName(r.car.id))} <span class="note">${esc(r.car.plate||'')}</span></td><td class="n num">${money(r.rev)}</td><td class="n num">${money(r.ex)}</td><td class="n num">${r.share}%</td><td class="n num"><b>${money(r.amt)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">الشريك ده مش متسجل في أي عربية. افتح العربية ← تعديل البيانات ← الملكية.</div>'}
+  <div class="sum"><div><span>مستحق في الفترة</span><b class="num">${money(st.earned)}</b></div><div><span>اتصرف له في الفترة</span><span class="num">${money(st.paidR)}</span></div><div><span>إجمالي المستحق من الأول</span><span class="num">${money(st.allEarned)}</span></div><div><span>إجمالي اللي اتصرف</span><span class="num">${money(st.paid)}</span></div><div class="tot"><span>الرصيد المستحق ليه</span><span class="num">${money(st.balance)}</span></div></div>
+  ${pays.length?`<div class="sect">المبالغ اللي اتصرفت</div><ul class="list">${pays.map(x=>`<li><span>${fdate(x.date)} · ${esc(x.account||'')}${x.note?' · '+esc(x.note):''}</span><span class="row"><b class="num">${money(x.amount)}</b>${isAdmin?`<button class="btn sm ghost" data-delpo="${esc(x.id)}" aria-label="حذف">✕</button>`:''}</span></li>`).join('')}</ul>`:''}
+  <div class="sect">صرف مبلغ للشريك</div>${formHtml(pf)}`,[
+    {l:'تسجيل الصرف',cls:'pri',f:async ov=>{const v=readForm(ov,pf);if(!num(v.amount)){toast('اكتب المبلغ');return}await save('payments',{kind:'partner_out',partnerId:id,amount:num(v.amount),account:v.account,date:v.date,note:v.note});toast('اتسجل');openPartner(id,from,to)}},
+    {l:'صورة كشف الحساب',cls:'dark',f:()=>partnerImage(id,from,to)},
+    {l:'تعديل البيانات',f:()=>openSimple('partners',id)}]);
+  const re=()=>openPartner(id,ov.querySelector('#pf').value,ov.querySelector('#pt').value);ov.querySelector('#pf').onchange=re;ov.querySelector('#pt').onchange=re;
+  ov.querySelectorAll('[data-delpo]').forEach(b=>b.onclick=async()=>{if(await ask('تحذف المبلغ ده من سجل الصرف؟')){await del('payments',b.dataset.delpo);openPartner(id,from,to)}});
+}
+async function partnerImage(id,from,to){
+  const p=get('partners',id),st=partnerStatement(id,from,to);
+  const c=await renderDoc({title:`كشف حساب شريك — ${p.name}`,sub:`من ${fdate(from)} إلى ${fdate(to)} · محسوب من ${byNet()?'صافي الربح':'الإيراد'}`,blocks:[
+    {h:'العربيات',kv:st.rows.map(r=>[`${carName(r.car.id)} (${r.share}%)`,`${money(r.amt)}  من ${money(r.base)}`])},
+    {kv:[['مستحق في الفترة',money(st.earned),1],['اتصرف له في الفترة',money(st.paidR)],['إجمالي اللي اتصرف',money(st.paid)]]},
+    {total:['الرصيد المستحق',money(st.balance)]}]});
+  showImage(c,`كشف-حساب-${p.name}.png`,p.phone,`كشف حساب ${p.name} — ${SET.company}`);
+}
 /* ---------- users (admin only) ---------- */
 let isAdmin=false,USERS=null,usersErr='';
 async function callFn(body){const {data,error}=await sb.functions.invoke('manage-users',{body});if(error){let m=error.message;try{const j=await error.context.json();if(j?.error)m=j.error}catch{}throw new Error(m)}if(data?.error)throw new Error(data.error);return data}
