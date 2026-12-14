@@ -234,6 +234,7 @@ function wirePay(root){const w=root.querySelector('.payx');if(!w)return;const q=
 function readPay(root){const w=root.querySelector('.payx');const q=n=>w.querySelector(`[name=${n}]`);const c=q('px_cur').value,a=num(q('px_amt').value),r=num(q('px_rate').value),acc=q('px_acc').value;
   if(!a){toast('اكتب المبلغ');return null}if(c&&!r){toast('اكتب سعر الصرف');return null}if(!acc){toast('اختار الخزنة');return null}
   const o={amount:c?Math.round(a*r*100)/100:a,account:acc,date:q('px_date')?.value||today()};if(c)Object.assign(o,{cur:c,fx:a,rate:r});return o}
+const fxEq=n=>{const l=curs().filter(c=>num(c.r)&&curAccs(c.c).length);return num(n)&&l.length?l.map(c=>fxs(num(n)/num(c.r),c.c)).join(' · '):''};
 const payDesc=p=>p.cur?` · ${fxs(p.fx,p.cur)} × ${fx2(p.rate)}`:'';
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -410,8 +411,8 @@ function alerts(){
 }
 function cashFlows(){
   const f=[];
-  for(const p of arr('payments')){if(p.fromDeposit)continue;if(p.kind==='fx_diff'){f.push({date:p.date,acc:'—',amt:num(p.amount),d:num(p.amount)<0?'فرق عملة (خسارة)':'فرق عملة (مكسب)',who:'—',note:p.note,fxd:1,ref:p});continue}if(p.kind==='partner_out'){f.push({date:p.date,acc:p.account||SET.accounts[0],amt:-num(p.amount),d:'صرف لشريك',who:get('partners',p.partnerId)?.name||'شريك',ref:p});continue}const sign=p.kind==='deposit_out'?-1:1;f.push({date:p.date,acc:p.account||SET.accounts[0],amt:sign*num(p.amount),cur:p.cur,fx:p.cur?sign*num(p.fx):0,rate:p.rate,d:p.transfer?p.note:p.kind==='deposit_in'?'تأمين مستلم':p.kind==='deposit_out'?'رد تأمين':'تحصيل',who:p.transfer?'—':custName(p.customerId),ref:p})}
-  for(const e of arr('expenses'))f.push({date:e.date,acc:e.account||SET.accounts[0],amt:-num(e.amount),d:'مصروف: '+(e.category||''),who:e.carId?carName(e.carId):'عام',ref:e});
+  for(const p of arr('payments')){if(p.fromDeposit)continue;if(p.kind==='fx_diff'){f.push({date:p.date,acc:'—',amt:num(p.amount),d:num(p.amount)<0?'فرق عملة (خسارة)':'فرق عملة (مكسب)',who:'—',note:p.note,fxd:1,ref:p});continue}if(p.kind==='partner_out'){f.push({date:p.date,acc:p.account||SET.accounts[0],amt:-num(p.amount),cur:p.cur,fx:p.cur?-num(p.fx):0,rate:p.rate,d:'صرف لشريك',who:get('partners',p.partnerId)?.name||'شريك',ref:p});continue}const sign=p.kind==='deposit_out'?-1:1;f.push({date:p.date,acc:p.account||SET.accounts[0],amt:sign*num(p.amount),cur:p.cur,fx:p.cur?sign*num(p.fx):0,rate:p.rate,d:p.transfer?p.note:p.kind==='deposit_in'?'تأمين مستلم':p.kind==='deposit_out'?'رد تأمين':'تحصيل',who:p.transfer?'—':custName(p.customerId),ref:p})}
+  for(const e of arr('expenses'))f.push({date:e.date,acc:e.account||SET.accounts[0],amt:-num(e.amount),cur:e.cur,fx:e.cur?-num(e.fx):0,rate:e.rate,d:'مصروف: '+(e.category||''),who:e.carId?carName(e.carId):'عام',ref:e});
   return f.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 }
 
@@ -487,13 +488,13 @@ const ENT={
   customers:{t:'عميل',f:[{k:'type',l:'النوع',t:'select',o:['فرد','شركة'],blank:null,d:'فرد'},{k:'name',l:'الاسم',req:1},{k:'phone',l:'التليفون',req:1},{k:'whatsapp',l:'واتساب (لو مختلف)'},{k:'nid',l:'الرقم القومي / الباسبور'},{k:'nationality',l:'الجنسية',d:'مصري'},{k:'licenseNo',l:'رقم رخصة القيادة'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'address',l:'العنوان',full:1},{k:'tag',l:'التصنيف',t:'select',o:['عادي','VIP','شركة بعقد','قائمة سوداء'],blank:null,d:'عادي'},{k:'contact',l:'الشخص المسؤول (للشركات)'},{k:'taxNo',l:'الرقم الضريبي'},{h:'المستندات'},{k:'idPhotos',l:'صورة البطاقة (وش وضهر)',t:'photos'},{k:'passportPhotos',l:'صورة الباسبور',t:'photos'},{k:'licensePhotos',l:'صورة رخصة القيادة',t:'photos'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   partners:{t:'شريك',f:[{k:'name',l:'الاسم',req:1},{k:'phone',l:'التليفون'},{k:'nid',l:'الرقم القومي'},{k:'payAccount',l:'بيستلم فلوسه على (إنستاباي / بنك / كاش)'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   drivers:{t:'سواق',f:[{k:'name',l:'الاسم',req:1},{k:'phone',l:'التليفون',req:1},{k:'licenseNo',l:'رقم الرخصة المهنية'},{k:'licenseExp',l:'انتهاء الرخصة',t:'date'},{k:'photos',l:'صورة البطاقة والرخصة',t:'photos'},{k:'payType',l:'طريقة الحساب',t:'select',o:['مرتب شهري','بالمشوار'],blank:null,d:'بالمشوار'},{k:'rate',l:'المرتب أو سعر المشوار',t:'money'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
-  expenses:{t:'مصروف',f:[{k:'date',l:'التاريخ',t:'date',req:1,d:today()},{k:'amount',l:'المبلغ',t:'money',req:1},{k:'category',l:'النوع',t:'select',o:()=>SET.expCats,req:1},{k:'carId',l:'العربية',t:'ref',ref:'cars',blank:'— مصروف عام للشركة —'},{k:'account',l:'اتدفع من',t:'select',o:()=>egpAccs(),blank:null},{k:'supplier',l:'المورد / الورشة'},{k:'notes',l:'تفاصيل',t:'textarea',full:1}]},
+  expenses:{t:'مصروف',f:[{k:'date',l:'التاريخ',t:'date',req:1,d:today()},{k:'amount',l:'المبلغ (بعملة الخزنة اللي اتدفع منها)',t:'money',req:1},{k:'category',l:'النوع',t:'select',o:()=>SET.expCats,req:1},{k:'carId',l:'العربية',t:'ref',ref:'cars',blank:'— مصروف عام للشركة —'},{k:'account',l:'اتدفع من',t:'select',o:()=>SET.accounts,blank:null},{k:'supplier',l:'المورد / الورشة'},{k:'notes',l:'تفاصيل',t:'textarea',full:1}]},
   maintenance:{t:'بند صيانة',f:[{k:'carId',l:'العربية',t:'ref',ref:'cars',req:1},{k:'type',l:'البند',req:1,d:'تغيير زيت'},{k:'everyKm',l:'كل كام كيلو',t:'number',d:10000},{k:'lastKm',l:'آخر مرة عند (كم)',t:'number'},{k:'everyDays',l:'أو كل كام يوم',t:'number'},{k:'lastDate',l:'آخر مرة بتاريخ',t:'date'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]},
   fines:{t:'مخالفة',f:[{k:'carId',l:'العربية',t:'ref',ref:'cars',req:1},{k:'at',l:'تاريخ ووقت المخالفة',t:'datetime-local',req:1},{k:'amount',l:'القيمة',t:'money',req:1},{k:'type',l:'نوع المخالفة',d:'سرعة'},{k:'status',l:'الحالة',t:'select',o:['مسجلة','اتحملت على العميل','اتدفعت للمرور','على الشركة'],blank:null,d:'مسجلة'},{k:'notes',l:'ملاحظات',t:'textarea',full:1}]}
 };
 function openSimple(c,id,pre={}){
-  const e=ENT[c],o=id?get(c,id):(c==='cars'?{kmPerDay:num(SET.kmPerDay)||120,...pre}:pre);
-  const acts=[{l:'حفظ',cls:'pri',f:async ov=>{const v=readForm(ov,e.f);if(missing(v,e.f))return;if(v.owners){const t=v.owners.reduce((a,x)=>a+x.share,0);if(t>100){toast('مجموع نسب الشركاء أكتر من 100%');return}const ids=v.owners.map(x=>x.partnerId);if(new Set(ids).size!==ids.length){toast('نفس الشريك متكرر');return}}await readPhotos(ov,e.f,v);const saved=await save(c,{...(o||{}),...v,id:o?.id});if(c==='fines'&&!o?.id)matchFine(saved);closeModal();toast('اتحفظ')}}];
+  const e=ENT[c];let o=id?get(c,id):(c==='cars'?{kmPerDay:num(SET.kmPerDay)||120,...pre}:pre);if(c==='expenses'&&o?.cur)o={...o,amount:o.fx};
+  const acts=[{l:'حفظ',cls:'pri',f:async ov=>{const v=readForm(ov,e.f);if(missing(v,e.f))return;if(v.owners){const t=v.owners.reduce((a,x)=>a+x.share,0);if(t>100){toast('مجموع نسب الشركاء أكتر من 100%');return}const ids=v.owners.map(x=>x.partnerId);if(new Set(ids).size!==ids.length){toast('نفس الشريك متكرر');return}}await readPhotos(ov,e.f,v);if(c==='expenses'){const cu=accCur(v.account);if(cu){const {by,fxb}=accBook();const old=o?.cur===cu?o:null;const r=old?num(old.rate):(fxb[v.account]>0?by[v.account]/fxb[v.account]:curRate(cu));if(!r){toast(`حط سعر ${cu} في الإعدادات الأول`);return}Object.assign(v,{cur:cu,fx:num(v.amount),rate:Math.round(r*10000)/10000,amount:Math.round(num(v.amount)*r*100)/100})}else Object.assign(v,{cur:'',fx:'',rate:''})}const saved=await save(c,{...(o||{}),...v,id:o?.id});if(c==='fines'&&!o?.id)matchFine(saved);closeModal();toast('اتحفظ')}}];
   if(id&&(c!=='cars'||isAdmin))acts.push({l:'حذف',f:async()=>{if(c==='partners'&&arr('cars').some(x=>(x.owners||[]).some(w=>w.partnerId===id))){toast('الشريك ده شريك في عربيات. شيله منها الأول');return}if(c==='cars'&&(arr('bookings').some(b=>b.carId===id&&activeBk(b))||arr('contracts').some(k=>k.carId===id&&kActive(k)))){toast('العربية عليها حجز أو عقد شغال');return}if(await ask(`تحذف ${e.t} ده نهائياً؟`)){await del(c,id);closeModal();toast('اتحذف')}}});
   const ov=modal((id?'تعديل ':'إضافة ')+e.t,formHtml(e.f,o||{}),acts);wireForm(ov,e.f);
 }
@@ -595,7 +596,7 @@ V.invoices.on=root=>{bindSearch(root,'iq','iq');bindSel(root,'is','is');root.que
 
 V.expenses=()=>{const m=Q.em||today().slice(0,7);const rows=arr('expenses').filter(e=>(e.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const tot=rows.reduce((a,e)=>a+num(e.amount),0);
   return head('المصروفات',`مصروفات الشهر: <b class="num">${money(tot)}</b>`,`<button class="btn pri" data-new="expense">+ مصروف</button>`)+`<div class="tools"><input type="month" id="em" value="${esc(m)}"></div>`+
-  tbl([{l:'التاريخ',f:e=>fdate(e.date)},{l:'النوع',f:e=>esc(e.category)},{l:'العربية',f:e=>e.carId?esc(carName(e.carId)):'<span class="note">عام</span>'},{l:'المورد',f:e=>esc(e.supplier||'')},{l:'من',f:e=>esc(e.account||'')},{l:'المبلغ',n:1,f:e=>money(e.amount)}],rows,1)};
+  tbl([{l:'التاريخ',f:e=>fdate(e.date)},{l:'النوع',f:e=>esc(e.category)},{l:'العربية',f:e=>e.carId?esc(carName(e.carId)):'<span class="note">عام</span>'},{l:'المورد',f:e=>esc(e.supplier||'')},{l:'من',f:e=>esc(e.account||'')},{l:'المبلغ',n:1,f:e=>e.cur?`${fxs(e.fx,e.cur)}<div class="note">= ${money(e.amount)}</div>`:money(e.amount)}],rows,1)};
 V.expenses.on=root=>{const i=root.querySelector('#em');i.onchange=()=>{Q.em=i.value;render()};root.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>openSimple('expenses',r.dataset.id))};
 
 V.maintenance=()=>({html:head('الصيانة','بنود الصيانة الدورية لكل عربية. السيستم بينبّه لما الميعاد يقرب.',`<button class="btn pri" data-new="maint">+ بند صيانة</button> <button class="btn" data-new="workshop">العربية دخلت الورشة</button>`)+
@@ -660,18 +661,19 @@ function bindSel(root,id,key){const s=root.querySelector('#'+id);if(s)s.onchange
 const BKF=[{k:'customerId',l:'العميل',t:'ref',ref:'customers',req:1},{k:'carId',l:'العربية',t:'ref',ref:'cars',req:1},{k:'start',l:'الاستلام (من)',t:'datetime-local',req:1},{k:'end',l:'التسليم (إلى)',t:'datetime-local',req:1},{k:'days',l:'عدد الأيام',t:'number'},{k:'pickup',l:'مكان التسليم للعميل',d:'المكتب'},{k:'dropoff',l:'مكان الرجوع',d:'المكتب'},{h:'الحساب'},{k:'rent',l:'قيمة الإيجار (بتتحسب لوحدها، وتقدر تعدّلها)',t:'money'},{k:'extras',l:'إضافات (سواق، كرسي أطفال، توصيل…)',t:'money'},{k:'extrasNote',l:'تفاصيل الإضافات'},{k:'discount',l:'خصم',t:'money'},{k:'deposit',l:'التأمين المطلوب',t:'money'},{k:'kmPerDay',l:'كيلو مسموح في اليوم',t:'number'},{k:'extraKm',l:'سعر الكيلو الزيادة',t:'money'},{k:'downPay',l:'عربون مدفوع دلوقتي',t:'money'},{k:'downAcc',l:'العربون اتدفع على',t:'select',o:()=>egpAccs(),blank:null},{k:'notes',l:'ملاحظات',t:'textarea',full:1}];
 function openBooking(id,pre={}){
   const b=id?get('bookings',id):{start:dtstr(new Date(new Date().setMinutes(0))),end:dtstr(addDays(new Date(new Date().setMinutes(0)),1)),...pre};
-  const fields=id?BKF.filter(f=>f.k!=='downPay'&&f.k!=='downAcc'):BKF;
-  const ov=modal(id?'تعديل الحجز '+b.no:'حجز جديد',`<div id="bkw"></div>${formHtml(fields,b)}<div class="sum" id="bksum"></div>`,[{l:'حفظ الحجز',cls:'pri',f:async ov=>{
-    const v=readForm(ov,fields);if(missing(v,fields))return;
+  const fields=BKF.filter(f=>f.k!=='downPay'&&f.k!=='downAcc');
+  const ov=modal(id?'تعديل الحجز '+b.no:'حجز جديد',`<div id="bkw"></div>${formHtml(fields,b)}<div class="sum" id="bksum"></div>${id?'':`<div class="sect">العربون المدفوع دلوقتي (لو فيه)</div>${payFields({label:'العربون',accLabel:'العربون اتدفع على',noDate:1})}`}`,[{l:'حفظ الحجز',cls:'pri',f:async ov=>{
+    const v=readForm(ov,fields);if(missing(v,fields))return;let dp=null;if(!id&&num(ov.querySelector('[name=px_amt]').value)){dp=readPay(ov);if(!dp)return}
     if(pd(v.end)<=pd(v.start)){toast('ميعاد الرجوع لازم يكون بعد الاستلام');return}
     const cf=carConflicts(v.carId,v.start,v.end,id);if(cf.length){toast('العربية مش فاضية: '+cf[0]);return}
     const days=rentDays(v.start,v.end);if(v.rent===''||v.rent==null)v.rent=autoRent(get('cars',v.carId),days);
     const {downPay,downAcc,days:_d,...rest}=v;
     const nb=await save('bookings',{...b,...rest,days,no:b.no||nextNo('bookings','B'),status:b.status||'مؤكد'});
     const inv=await syncBookingInvoice(nb);
-    if(num(downPay))await save('payments',{kind:'payment',invoiceId:inv.id,bookingId:nb.id,customerId:nb.customerId,amount:num(downPay),account:downAcc,date:today(),note:'عربون'});
+    if(dp)await save('payments',{kind:'payment',invoiceId:inv.id,bookingId:nb.id,customerId:nb.customerId,...dp,date:today(),note:'عربون'});
     closeModal();toast('الحجز اتحفظ');openBookingView(nb.id);
   }}]);
+  wirePay(ov);
   let rentTouched=!!id;
   const F=n=>ov.querySelector(`[name=${n}]`);
   const daysFromDates=()=>{const a=F('start').value,z=F('end').value;return a&&z&&pd(z)>pd(a)?rentDays(a,z):''};
@@ -686,7 +688,7 @@ function openBooking(id,pre={}){
     ov.querySelector('#bkw').innerHTML=w.map(x=>`<div class="alert ${x.includes('القائمة')||x.includes('فاضية')||x.includes('منتهية')||x.includes('بعد الاستلام')?'bad':'warn'}">${esc(x)}</div>`).join('');
     const rent=num(rf.value),tot=rent+num(v.extras)-num(v.discount);
     const rate=days?rent/days:0;
-    ov.querySelector('#bksum').innerHTML=`<div><span>المدة</span><b class="num">${days} يوم</b></div>${car?`<div><span>سعر اليوم في العربية</span><span class="num">${money(car.dayPrice)}${num(car.weekPrice)?' · أسبوع '+money(car.weekPrice):''}${num(car.monthPrice)?' · شهر '+money(car.monthPrice):''}</span></div>`:''}<div><span>الإيجار (${days} يوم × ${money(rate)})</span><span class="num">${money(rent)}</span></div><div><span>الكيلومترات المسموحة</span><span class="num">${num(v.kmPerDay)?(num(v.kmPerDay)*days).toLocaleString('en-US')+' كم':'مفتوح'}</span></div><div class="tot"><span>الإجمالي</span><span class="num">${money(tot)}</span></div>${num(v.deposit)?`<div><span>+ تأمين يترد</span><span class="num">${money(v.deposit)}</span></div>`:''}`;
+    ov.querySelector('#bksum').innerHTML=`<div><span>المدة</span><b class="num">${days} يوم</b></div>${car?`<div><span>سعر اليوم في العربية</span><span class="num">${money(car.dayPrice)}${num(car.weekPrice)?' · أسبوع '+money(car.weekPrice):''}${num(car.monthPrice)?' · شهر '+money(car.monthPrice):''}</span></div>`:''}<div><span>الإيجار (${days} يوم × ${money(rate)})</span><span class="num">${money(rent)}</span></div><div><span>الكيلومترات المسموحة</span><span class="num">${num(v.kmPerDay)?(num(v.kmPerDay)*days).toLocaleString('en-US')+' كم':'مفتوح'}</span></div><div class="tot"><span>الإجمالي</span><span class="num">${money(tot)}</span></div>${fxEq(tot)?`<div><span>يعني تقريباً</span><span class="num">${fxEq(tot)}</span></div>`:''}${num(v.deposit)?`<div><span>+ تأمين يترد</span><span class="num">${money(v.deposit)}</span></div>`:''}`;
   };
   F('rent').addEventListener('input',()=>{rentTouched=true});
   F('carId').addEventListener('change',()=>{rentTouched=false;fillFromCar(true);recalc()});
@@ -845,7 +847,7 @@ function openInvoice(id){
 
   const ov=modal('فاتورة '+inv.no,`<div class="row" style="justify-content:space-between;margin-bottom:10px"><b>${esc(name)}</b>${tag(invState(inv))}</div>
   <div class="tbl"><table><thead><tr><th>البيان</th><th class="n">المبلغ</th></tr></thead><tbody>${(inv.lines||[]).map(l=>`<tr><td>${esc(l.d)}</td><td class="n num">${money(l.a)}</td></tr>`).join('')}</tbody></table></div>
-  <div class="sum"><div><span>الإجمالي</span><b class="num">${money(invTotal(inv))}</b></div><div><span>المدفوع</span><span class="num">${money(invPaid(inv))}</span></div><div class="tot"><span>الباقي</span><span class="num">${money(rem)}</span></div></div>
+  <div class="sum"><div><span>الإجمالي</span><b class="num">${money(invTotal(inv))}</b></div><div><span>المدفوع</span><span class="num">${money(invPaid(inv))}</span></div><div class="tot"><span>الباقي</span><span class="num">${money(rem)}</span></div>${rem>0&&fxEq(rem)?`<div><span>الباقي بالعملات</span><span class="num">${fxEq(rem)}</span></div>`:''}</div>
   ${pays.length?`<div class="sect">المدفوعات</div><ul class="list">${pays.map(p=>`<li><span>${fdate(p.date)} · ${esc(p.account||'')}${payDesc(p)}${p.note?' · '+esc(p.note):''}</span><span class="row"><b class="num">${money(p.amount)}</b>${p.fromDeposit?'':`<button class="btn sm ghost" data-delpay="${esc(p.id)}" aria-label="مسح الدفعة">✕</button>`}</span></li>`).join('')}</ul>`:''}
   ${!inv.void&&rem>0?`<div class="sect">تسجيل دفعة</div>${payFields({rem})}`:''}
   ${!inv.void?`<div class="sect">إضافة بند</div><form class="form" onsubmit="return false"><label><span>البيان</span><input name="ld"></label><label><span>المبلغ (بالسالب للخصم)</span><input name="la" type="number" step="any"></label></form>`:''}`,[
@@ -1094,17 +1096,17 @@ V.partners.on=root=>root.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()
 function openPartner(id,from,to){
   const p=get('partners',id);if(!p)return;from=from||today().slice(0,8)+'01';to=to||today();
   const st=partnerStatement(id,from,to);const pays=arr('payments').filter(x=>x.kind==='partner_out'&&x.partnerId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const pf=[{k:'amount',l:'المبلغ',t:'money',d:Math.max(0,Math.round(st.balance))||''},{k:'account',l:'اتصرف من',t:'select',o:()=>egpAccs(),blank:null},{k:'date',l:'التاريخ',t:'date',d:today()},{k:'note',l:'ملاحظة'}];
+  const pf=[{k:'note',l:'ملاحظة',full:1}];
   const ov=modal(p.name,`<div class="tools"><label class="note">من <input type="date" id="pf" value="${esc(from)}"></label><label class="note">إلى <input type="date" id="pt" value="${esc(to)}"></label></div>
   ${st.rows.length?`<div class="tbl"><table><thead><tr><th>العربية</th><th class="n">الإيراد</th><th class="n">المصروفات</th><th class="n">النسبة</th><th class="n">نصيبه</th></tr></thead><tbody>${st.rows.map(r=>`<tr><td>${esc(carName(r.car.id))} <span class="note">${esc(r.car.plate||'')}</span></td><td class="n num">${money(r.rev)}</td><td class="n num">${money(r.ex)}</td><td class="n num">${r.share}%</td><td class="n num"><b>${money(r.amt)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">الشريك ده مش متسجل في أي عربية. افتح العربية ← تعديل البيانات ← الملكية.</div>'}
   <div class="sum"><div><span>مستحق في الفترة</span><b class="num">${money(st.earned)}</b></div><div><span>اتصرف له في الفترة</span><span class="num">${money(st.paidR)}</span></div><div><span>إجمالي المستحق من الأول</span><span class="num">${money(st.allEarned)}</span></div><div><span>إجمالي اللي اتصرف</span><span class="num">${money(st.paid)}</span></div><div class="tot"><span>الرصيد المستحق ليه</span><span class="num">${money(st.balance)}</span></div></div>
-  ${pays.length?`<div class="sect">المبالغ اللي اتصرفت</div><ul class="list">${pays.map(x=>`<li><span>${fdate(x.date)} · ${esc(x.account||'')}${x.note?' · '+esc(x.note):''}</span><span class="row"><b class="num">${money(x.amount)}</b>${isAdmin?`<button class="btn sm ghost" data-delpo="${esc(x.id)}" aria-label="حذف">✕</button>`:''}</span></li>`).join('')}</ul>`:''}
-  <div class="sect">صرف مبلغ للشريك</div>${formHtml(pf)}`,[
-    {l:'تسجيل الصرف',cls:'pri',f:async ov=>{const v=readForm(ov,pf);if(!num(v.amount)){toast('اكتب المبلغ');return}await save('payments',{kind:'partner_out',partnerId:id,amount:num(v.amount),account:v.account,date:v.date,note:v.note});toast('اتسجل');openPartner(id,from,to)}},
+  ${pays.length?`<div class="sect">المبالغ اللي اتصرفت</div><ul class="list">${pays.map(x=>`<li><span>${fdate(x.date)} · ${esc(x.account||'')}${payDesc(x)}${x.note?' · '+esc(x.note):''}</span><span class="row"><b class="num">${money(x.amount)}</b>${isAdmin?`<button class="btn sm ghost" data-delpo="${esc(x.id)}" aria-label="حذف">✕</button>`:''}</span></li>`).join('')}</ul>`:''}
+  <div class="sect">صرف مبلغ للشريك</div>${payFields({amount:Math.max(0,Math.round(st.balance))||'',accLabel:'اتصرف من'})}${formHtml(pf)}`,[
+    {l:'تسجيل الصرف',cls:'pri',f:async ov=>{const v=readForm(ov,pf);const x=readPay(ov);if(!x)return;await save('payments',{kind:'partner_out',partnerId:id,...x,note:v.note});toast('اتسجل');openPartner(id,from,to)}},
     {l:'صورة كشف الحساب',cls:'dark',f:()=>partnerImage(id,from,to)},
     {l:'تعديل البيانات',f:()=>openSimple('partners',id)}]);
   const re=()=>openPartner(id,ov.querySelector('#pf').value,ov.querySelector('#pt').value);ov.querySelector('#pf').onchange=re;ov.querySelector('#pt').onchange=re;
-  ov.querySelectorAll('[data-delpo]').forEach(b=>b.onclick=async()=>{if(await ask('تحذف المبلغ ده من سجل الصرف؟')){await del('payments',b.dataset.delpo);openPartner(id,from,to)}});
+  ov.querySelectorAll('[data-delpo]').forEach(b=>b.onclick=async()=>{if(await ask('تحذف المبلغ ده من سجل الصرف؟')){await del('payments',b.dataset.delpo);openPartner(id,from,to)}});wirePay(ov);
 }
 async function partnerImage(id,from,to){
   const p=get('partners',id),st=partnerStatement(id,from,to);
