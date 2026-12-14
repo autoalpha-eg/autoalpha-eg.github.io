@@ -215,8 +215,8 @@ const accCur=a=>(SET.accCur||{})[a]||'';const egpAccs=()=>SET.accounts.filter(a=
 const fx2=n=>(Math.round(num(n)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
 const fxs=(n,c,sg='')=>`<bdi dir="ltr">${sg}${fx2(n)} ${esc(c)}</bdi>`;
 function payFields(d={}){const opt=`<option value="">جنيه مصري (EGP)</option>`+curs().map(c=>`<option value="${esc(c.c)}">${esc(c.n||c.c)} (${esc(c.c)})</option>`).join('');
-  return `<div class="payx" data-rem="${num(d.rem)}" data-def="${d.amount??''}" data-lbl="${esc(d.label||'المبلغ')}"><form class="form" onsubmit="return false">
-  <label><span>العملة</span><select name="px_cur">${opt}</select></label>
+  return `<div class="payx" data-rem="${num(d.rem)}" data-def="${d.amount??''}" data-cur="${esc(d.cur||'')}" data-lbl="${esc(d.label||'المبلغ')}"><form class="form" onsubmit="return false">
+  <label><span>${esc(d.curLabel||'العملة')}</span><select name="px_cur">${opt}</select></label>
   <label><span class="px_al">${esc(d.label||'المبلغ')}</span><input name="px_amt" type="number" step="any" value="${d.amount??''}"></label>
   <label class="px_fx" hidden><span>سعر الصرف (من الإعدادات، وتقدر تعدّله)</span><input name="px_rate" type="number" step="any"></label>
   <label class="px_fx" hidden><span>القيمة بالجنيه${d.rem?' (بتتخصم من الفاتورة)':''}</span><input name="px_egp" readonly style="font-weight:700"></label>
@@ -227,14 +227,15 @@ function wirePay(root){const w=root.querySelector('.payx');if(!w)return;const q=
   const upd=ch=>{const c=q('px_cur').value;w.querySelectorAll('.px_fx').forEach(e=>e.hidden=!c);
     if(ch){const accs=curAccs(c);q('px_acc').innerHTML=accs.length?accs.map(a=>`<option>${esc(a)}</option>`).join(''):`<option value="">— مفيش خزنة بالعملة دي، ضيفها من الإعدادات —</option>`;
       w.querySelector('.px_al').textContent=c?`${w.dataset.lbl} بالـ ${c}`:w.dataset.lbl;
-      if(c){q('px_rate').value=curRate(c)||'';const base=rem||def;if(base&&curRate(c))q('px_amt').value=Math.round(base/curRate(c)*100)/100}else q('px_amt').value=rem||def||''}
+      if(ch!==2){if(c){q('px_rate').value=curRate(c)||'';const base=rem||def;if(base&&curRate(c))q('px_amt').value=Math.round(base/curRate(c)*100)/100}else q('px_amt').value=rem||def||''}else if(c)q('px_rate').value=curRate(c)||''}
     const egp=c?num(q('px_amt').value)*num(q('px_rate').value):num(q('px_amt').value);if(c)q('px_egp').value=money(egp);
     w.querySelector('.px_hint').textContent=rem&&egp?(Math.abs(egp-rem)<1?'✓ المبلغ ده بيقفل الفاتورة بالظبط.':egp<rem?`هيفضل على الفاتورة ${money(rem-egp)}`:`المبلغ أكبر من الباقي بـ ${money(egp-rem)}`):''};
-  q('px_cur').onchange=()=>upd(1);['px_amt','px_rate'].forEach(n=>q(n).oninput=()=>upd(0));upd(1)}
+  q('px_cur').onchange=()=>upd(1);['px_amt','px_rate'].forEach(n=>q(n).oninput=()=>upd(0));const pc=w.dataset.cur;if(pc&&[...q('px_cur').options].some(o=>o.value===pc)){q('px_cur').value=pc;upd(2)}else upd(1)}
 function readPay(root){const w=root.querySelector('.payx');const q=n=>w.querySelector(`[name=${n}]`);const c=q('px_cur').value,a=num(q('px_amt').value),r=num(q('px_rate').value),acc=q('px_acc').value;
   if(!a){toast('اكتب المبلغ');return null}if(c&&!r){toast('اكتب سعر الصرف');return null}if(!acc){toast('اختار الخزنة');return null}
   const o={amount:c?Math.round(a*r*100)/100:a,account:acc,date:q('px_date')?.value||today()};if(c)Object.assign(o,{cur:c,fx:a,rate:r});return o}
 const fxEq=n=>{const l=curs().filter(c=>num(c.r)&&curAccs(c.c).length);return num(n)&&l.length?l.map(c=>fxs(num(n)/num(c.r),c.c)).join(' · '):''};
+const depTxt=b=>b.depCur?`${fx2(b.deposit)} ${b.depCur}`:money(b.deposit);
 const payDesc=p=>p.cur?` · ${fxs(p.fx,p.cur)} × ${fx2(p.rate)}`:'';
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -658,11 +659,11 @@ function bindSearch(root,id,key){const i=root.querySelector('#'+id);if(!i)return
 function bindSel(root,id,key){const s=root.querySelector('#'+id);if(s)s.onchange=()=>{Q[key]=s.value;render()}}
 
 /* ---------- booking ---------- */
-const BKF=[{k:'customerId',l:'العميل',t:'ref',ref:'customers',req:1},{k:'carId',l:'العربية',t:'ref',ref:'cars',req:1},{k:'start',l:'الاستلام (من)',t:'datetime-local',req:1},{k:'end',l:'التسليم (إلى)',t:'datetime-local',req:1},{k:'days',l:'عدد الأيام',t:'number'},{k:'pickup',l:'مكان التسليم للعميل',d:'المكتب'},{k:'dropoff',l:'مكان الرجوع',d:'المكتب'},{h:'الحساب'},{k:'rent',l:'قيمة الإيجار (بتتحسب لوحدها، وتقدر تعدّلها)',t:'money'},{k:'extras',l:'إضافات (سواق، كرسي أطفال، توصيل…)',t:'money'},{k:'extrasNote',l:'تفاصيل الإضافات'},{k:'discount',l:'خصم',t:'money'},{k:'deposit',l:'التأمين المطلوب',t:'money'},{k:'kmPerDay',l:'كيلو مسموح في اليوم',t:'number'},{k:'extraKm',l:'سعر الكيلو الزيادة',t:'money'},{k:'downPay',l:'عربون مدفوع دلوقتي',t:'money'},{k:'downAcc',l:'العربون اتدفع على',t:'select',o:()=>egpAccs(),blank:null},{k:'notes',l:'ملاحظات',t:'textarea',full:1}];
+const BKF=[{k:'customerId',l:'العميل',t:'ref',ref:'customers',req:1},{k:'carId',l:'العربية',t:'ref',ref:'cars',req:1},{k:'start',l:'الاستلام (من)',t:'datetime-local',req:1},{k:'end',l:'التسليم (إلى)',t:'datetime-local',req:1},{k:'days',l:'عدد الأيام',t:'number'},{k:'pickup',l:'مكان التسليم للعميل',d:'المكتب'},{k:'dropoff',l:'مكان الرجوع',d:'المكتب'},{h:'الحساب'},{k:'rent',l:'قيمة الإيجار (بتتحسب لوحدها، وتقدر تعدّلها)',t:'money'},{k:'extras',l:'إضافات (سواق، كرسي أطفال، توصيل…)',t:'money'},{k:'extrasNote',l:'تفاصيل الإضافات'},{k:'discount',l:'خصم',t:'money'},{k:'kmPerDay',l:'كيلو مسموح في اليوم',t:'number'},{k:'extraKm',l:'سعر الكيلو الزيادة',t:'money'},{h:'التأمين والعربون'},{k:'deposit',l:'التأمين المطلوب',t:'money'},{k:'depCur',l:'عملة التأمين',t:'select',o:()=>[{v:'',l:'جنيه مصري (EGP)'},...curs().map(c=>({v:c.c,l:`${c.n||c.c} (${c.c})`}))],blank:null},{k:'downPay',l:'عربون مدفوع دلوقتي',t:'money'},{k:'downAcc',l:'العربون اتدفع على',t:'select',o:()=>egpAccs(),blank:null},{k:'notes',l:'ملاحظات',t:'textarea',full:1}];
 function openBooking(id,pre={}){
   const b=id?get('bookings',id):{start:dtstr(new Date(new Date().setMinutes(0))),end:dtstr(addDays(new Date(new Date().setMinutes(0)),1)),...pre};
   const fields=BKF.filter(f=>f.k!=='downPay'&&f.k!=='downAcc');
-  const ov=modal(id?'تعديل الحجز '+b.no:'حجز جديد',`<div id="bkw"></div>${formHtml(fields,b)}<div class="sum" id="bksum"></div>${id?'':`<div class="sect">العربون المدفوع دلوقتي (لو فيه)</div>${payFields({label:'العربون',accLabel:'العربون اتدفع على',noDate:1})}`}`,[{l:'حفظ الحجز',cls:'pri',f:async ov=>{
+  const ov=modal(id?'تعديل الحجز '+b.no:'حجز جديد',`<div id="bkw"></div>${formHtml(fields.filter(f=>f.k!=='notes'),b)}${id?'':`<div style="margin-top:10px">${payFields({label:'العربون المدفوع دلوقتي (لو فيه)',curLabel:'عملة العربون',accLabel:'العربون اتدفع على',noDate:1})}</div>`}${formHtml(fields.filter(f=>f.k==='notes'),b)}<div class="sum" id="bksum"></div>`,[{l:'حفظ الحجز',cls:'pri',f:async ov=>{
     const v=readForm(ov,fields);if(missing(v,fields))return;let dp=null;if(!id&&num(ov.querySelector('[name=px_amt]').value)){dp=readPay(ov);if(!dp)return}
     if(pd(v.end)<=pd(v.start)){toast('ميعاد الرجوع لازم يكون بعد الاستلام');return}
     const cf=carConflicts(v.carId,v.start,v.end,id);if(cf.length){toast('العربية مش فاضية: '+cf[0]);return}
@@ -677,7 +678,8 @@ function openBooking(id,pre={}){
   let rentTouched=!!id;
   const F=n=>ov.querySelector(`[name=${n}]`);
   const daysFromDates=()=>{const a=F('start').value,z=F('end').value;return a&&z&&pd(z)>pd(a)?rentDays(a,z):''};
-  const fillFromCar=(force)=>{const car=get('cars',F('carId').value);if(!car)return;const set=(k,v)=>{const el=F(k);if(el&&(force||el.value===''))el.value=v??''};set('kmPerDay',num(car.kmPerDay)||num(SET.kmPerDay)||120);set('extraKm',num(SET.extraKm)||5);set('deposit',car.deposit||'')};
+  const fillFromCar=(force)=>{const car=get('cars',F('carId').value);if(!car)return;const set=(k,v)=>{const el=F(k);if(el&&(force||el.value===''))el.value=v??''};set('kmPerDay',num(car.kmPerDay)||num(SET.kmPerDay)||120);set('extraKm',num(SET.extraKm)||5);const dc=F('depCur')?.value,dr=curRate(dc);set('deposit',car.deposit?(dc&&dr?Math.round(num(car.deposit)/dr):car.deposit):'')};
+  let prevDC=F('depCur')?.value||'';if(F('depCur'))F('depCur').addEventListener('change',()=>{const n=F('depCur').value,dv=num(F('deposit').value);if(dv){const egp=prevDC?dv*curRate(prevDC):dv;F('deposit').value=n?(curRate(n)?Math.round(egp/curRate(n)):dv):Math.round(egp)}prevDC=n});
   const recalc=()=>{const car=get('cars',F('carId').value);const d=daysFromDates();if(!rentTouched&&car&&d)F('rent').value=autoRent(car,d)};
   const upd=()=>{
     const v=readForm(ov,fields);const car=get('cars',v.carId),cu=get('customers',v.customerId);
@@ -688,7 +690,7 @@ function openBooking(id,pre={}){
     ov.querySelector('#bkw').innerHTML=w.map(x=>`<div class="alert ${x.includes('القائمة')||x.includes('فاضية')||x.includes('منتهية')||x.includes('بعد الاستلام')?'bad':'warn'}">${esc(x)}</div>`).join('');
     const rent=num(rf.value),tot=rent+num(v.extras)-num(v.discount);
     const rate=days?rent/days:0;
-    ov.querySelector('#bksum').innerHTML=`<div><span>المدة</span><b class="num">${days} يوم</b></div>${car?`<div><span>سعر اليوم في العربية</span><span class="num">${money(car.dayPrice)}${num(car.weekPrice)?' · أسبوع '+money(car.weekPrice):''}${num(car.monthPrice)?' · شهر '+money(car.monthPrice):''}</span></div>`:''}<div><span>الإيجار (${days} يوم × ${money(rate)})</span><span class="num">${money(rent)}</span></div><div><span>الكيلومترات المسموحة</span><span class="num">${num(v.kmPerDay)?(num(v.kmPerDay)*days).toLocaleString('en-US')+' كم':'مفتوح'}</span></div><div class="tot"><span>الإجمالي</span><span class="num">${money(tot)}</span></div>${fxEq(tot)?`<div><span>يعني تقريباً</span><span class="num">${fxEq(tot)}</span></div>`:''}${num(v.deposit)?`<div><span>+ تأمين يترد</span><span class="num">${money(v.deposit)}</span></div>`:''}`;
+    ov.querySelector('#bksum').innerHTML=`<div><span>المدة</span><b class="num">${days} يوم</b></div>${car?`<div><span>سعر اليوم في العربية</span><span class="num">${money(car.dayPrice)}${num(car.weekPrice)?' · أسبوع '+money(car.weekPrice):''}${num(car.monthPrice)?' · شهر '+money(car.monthPrice):''}</span></div>`:''}<div><span>الإيجار (${days} يوم × ${money(rate)})</span><span class="num">${money(rent)}</span></div><div><span>الكيلومترات المسموحة</span><span class="num">${num(v.kmPerDay)?(num(v.kmPerDay)*days).toLocaleString('en-US')+' كم':'مفتوح'}</span></div><div class="tot"><span>الإجمالي</span><span class="num">${money(tot)}</span></div>${fxEq(tot)?`<div><span>يعني تقريباً</span><span class="num">${fxEq(tot)}</span></div>`:''}${num(v.deposit)?`<div><span>+ تأمين يترد</span><span class="num">${v.depCur?fxs(v.deposit,v.depCur):money(v.deposit)}</span></div>`:''}`;
   };
   F('rent').addEventListener('input',()=>{rentTouched=true});
   F('carId').addEventListener('change',()=>{rentTouched=false;fillFromCar(true);recalc()});
@@ -740,7 +742,7 @@ function openHandOut(id){
   const b=get('bookings',id),car=get('cars',b.carId);
   const f=[{k:'at',l:'وقت التسليم',t:'datetime-local',d:dtstr(new Date())},{k:'km',l:'العداد',t:'number',d:car?.odometer??''},{k:'fuel',l:'البنزين',t:'select',o:FUEL.map((l,i)=>({v:i,l})),blank:null,d:4},{k:'notes',l:'خدوش أو ملاحظات موجودة قبل التسليم',t:'textarea',full:1}];
   const checks=['الاستبن','العدة','المثلث','الطفاية','الرخصة في العربية','التكييف شغال'];
-  const ovH=modal('تسليم العربية — '+b.no,`${formHtml(f)}<div class="sect">التأمين المستلم</div>${payFields({amount:b.deposit||'',label:'التأمين',accLabel:'التأمين اتدفع على',noDate:1})}<div class="sect">تشيك ليست</div><div class="row">${checks.map((c,i)=>`<label class="tag" style="padding:6px 12px;cursor:pointer"><input type="checkbox" name="ck${i}" checked> ${esc(c)}</label>`).join('')}</div><form class="form" style="margin-top:12px" onsubmit="return false">${photoInput('ph')}<label class="full"><span>العميل وقّع على حالة العربية</span><select name="signed">${opts(['أيوه','لا'],'أيوه',null)}</select></label></form>`,[{l:'تأكيد التسليم',cls:'pri',f:async ov=>{
+  const ovH=modal('تسليم العربية — '+b.no,`${formHtml(f)}<div class="sect">التأمين المستلم</div>${payFields({amount:b.deposit||'',cur:b.depCur,label:'التأمين',accLabel:'التأمين اتدفع على',noDate:1})}<div class="sect">تشيك ليست</div><div class="row">${checks.map((c,i)=>`<label class="tag" style="padding:6px 12px;cursor:pointer"><input type="checkbox" name="ck${i}" checked> ${esc(c)}</label>`).join('')}</div><form class="form" style="margin-top:12px" onsubmit="return false">${photoInput('ph')}<label class="full"><span>العميل وقّع على حالة العربية</span><select name="signed">${opts(['أيوه','لا'],'أيوه',null)}</select></label></form>`,[{l:'تأكيد التسليم',cls:'pri',f:async ov=>{
     const v=readForm(ov,f);const dep=num(ov.querySelector('[name=px_amt]').value)?readPay(ov):null;if(num(ov.querySelector('[name=px_amt]').value)&&!dep)return;const missingCk=checks.filter((c,i)=>!ov.querySelector(`[name=ck${i}]`).checked);
     const photos=await uploadPhotos(ov,'ph');
     await save('bookings',{...b,status:'مسلم',out:{at:v.at,km:num(v.km),fuel:num(v.fuel),notes:[v.notes,missingCk.length?'ناقص: '+missingCk.join('، '):''].filter(Boolean).join(' · '),photos,signed:ov.querySelector('[name=signed]').value}});
@@ -793,7 +795,7 @@ function openRefund(id){
 }
 function contractText(b){
   const car=get('cars',b.carId),cu=get('customers',b.customerId);
-  const t=`عقد إيجار سيارة رقم ${b.no}\n${SET.company}${SET.phone?' — '+SET.phone:''}\n\nالمستأجر: ${cu?.name||''}\nالرقم القومي: ${cu?.nid||''}\nرخصة القيادة: ${cu?.licenseNo||''}\nالتليفون: ${cu?.phone||''}\n\nالسيارة: ${carName(b.carId)} — لوحة ${car?.plate||''} — ${car?.color||''}\nمن: ${fdt(b.start)}\nإلى: ${fdt(b.end)}\nالمدة: ${b.days} يوم\nقيمة الإيجار: ${money(b.rent)}\nالتأمين: ${money(b.deposit)}\nالكيلومترات المسموحة: ${num(b.kmPerDay)*b.days||'مفتوح'} — الكيلو الزيادة ${money(b.extraKm)}\n\nالشروط:\n${SET.terms}\n\nتوقيع المستأجر: ____________      توقيع الشركة: ____________`;
+  const t=`عقد إيجار سيارة رقم ${b.no}\n${SET.company}${SET.phone?' — '+SET.phone:''}\n\nالمستأجر: ${cu?.name||''}\nالرقم القومي: ${cu?.nid||''}\nرخصة القيادة: ${cu?.licenseNo||''}\nالتليفون: ${cu?.phone||''}\n\nالسيارة: ${carName(b.carId)} — لوحة ${car?.plate||''} — ${car?.color||''}\nمن: ${fdt(b.start)}\nإلى: ${fdt(b.end)}\nالمدة: ${b.days} يوم\nقيمة الإيجار: ${money(b.rent)}\nالتأمين: ${depTxt(b)}\nالكيلومترات المسموحة: ${num(b.kmPerDay)*b.days||'مفتوح'} — الكيلو الزيادة ${money(b.extraKm)}\n\nالشروط:\n${SET.terms}\n\nتوقيع المستأجر: ____________      توقيع الشركة: ____________`;
   modal('نص العقد',`<p class="note">انسخ النص واطبعه أو ابعته للعميل.</p><textarea id="ct" style="width:100%;min-height:340px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">${esc(t)}</textarea>`,[{l:'نسخ',cls:'pri',f:async()=>{try{await navigator.clipboard.writeText(t);toast('اتنسخ')}catch{toast('حدد النص وانسخه')}}},...(cu?.phone?[{l:'ابعته واتساب',href:wa(cu.whatsapp||cu.phone,t)}]:[])]);
 }
 const wa=(p,t)=>{let n=String(p||'').replace(/\D/g,'');if(n.startsWith('0'))n='2'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(t)};
@@ -1003,7 +1005,7 @@ async function contractImage(b){
     {h:'المستأجر',kv:[['الاسم',cu?.name],['الرقم القومي / الباسبور',cu?.nid],['رخصة القيادة',cu?.licenseNo],['التليفون',cu?.phone]]},
     {h:'السيارة',kv:[['السيارة',`${carName(b.carId)} ${car?.year||''}`],['اللوحة',car?.plate],['اللون',car?.color]]},
     {h:'مدة الإيجار',kv:[['من',fdt(b.start)+(b.pickup?' — '+b.pickup:'')],['إلى',fdt(b.end)+(b.dropoff?' — '+b.dropoff:'')],['المدة',b.days+' يوم'],['الكيلومترات المسموحة',num(b.kmPerDay)?(num(b.kmPerDay)*num(b.days)).toLocaleString('en-US')+' كم':'مفتوح'],['سعر الكيلو الزيادة',num(b.extraKm)?money(b.extraKm):'']]},
-    {h:'الحساب',kv:[['الإيجار',money(b.rent)],['إضافات',num(b.extras)?money(b.extras)+(b.extrasNote?' ('+b.extrasNote+')':''):''],['خصم',num(b.discount)?money(b.discount):''],['التأمين (يترد)',num(b.deposit)?money(b.deposit):''],['المدفوع',inv?money(invPaid(inv)):'']]},
+    {h:'الحساب',kv:[['الإيجار',money(b.rent)],['إضافات',num(b.extras)?money(b.extras)+(b.extrasNote?' ('+b.extrasNote+')':''):''],['خصم',num(b.discount)?money(b.discount):''],['التأمين (يترد)',num(b.deposit)?depTxt(b):''],['المدفوع',inv?money(invPaid(inv)):'']]},
   ];
   if(inv)blocks.push({total:['الإجمالي',money(invTotal(inv))]});
   if(b.out)blocks.push({h:'إيصال التسليم',kv:[['وقت التسليم',fdt(b.out.at)],['العداد',num(b.out.km).toLocaleString('en-US')+' كم'],['البنزين',FUEL[b.out.fuel]],['ملاحظات',b.out.notes]]});
